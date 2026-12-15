@@ -4,6 +4,8 @@
 
 A multi-country trip planner that searches for standout transport deals and builds a route back to Boston. It runs on Node 22 with no runtime dependencies. [Project plan](docs/project-plan.md)
 
+[Open the app on GitHub Pages](https://kendallh78.github.io/so-where/)
+
 ## Run it
 
 ```sh
@@ -38,6 +40,7 @@ Live ground quotes, broad live date discovery, automated alerts, and indexed tim
 - `server.mjs` runs the local preview. `server-core.mjs` serves the search API in Node and in the hosted app.
 - `planner.mjs` handles trip planning, and `serpapi.mjs` checks fares from the server.
 - `scripts/build-sites.mjs` bundles the site and search API for hosting. The deployed app reads `SERPAPI_API_KEY` from its server environment.
+- `scripts/build-pages.mjs` prepares the public interface for GitHub Pages. It takes an output directory and the HTTPS origin of the search API. The Pages build contains no API key.
 - `planner.test.mjs` covers trip planning and fare checks using fixtures. `docs/project-plan.md` records the discovery plan.
 
 ## Verify

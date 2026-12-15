@@ -19,17 +19,37 @@ await build({
       import { createTripApi, readTripInput } from './server-core.mjs';
       const handle = createTripApi();
       const assets = new Map(${JSON.stringify(assets)});
+      const portfolioOrigin = 'https://kendallh78.github.io';
+      const cors = {
+        'Access-Control-Allow-Origin': portfolioOrigin,
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+        'Vary': 'Origin',
+      };
 
       export default {
         async fetch(request, env) {
-          const route = new URL(request.url).pathname;
+          const url = new URL(request.url);
+          const route = url.pathname;
           const asset = assets.get(route);
           if (request.method === 'GET' && asset) {
             const [type, body] = asset;
             return new Response(body, { headers: { 'Content-Type': type + '; charset=utf-8' } });
           }
-          return handle(request.method, route, env.SERPAPI_API_KEY,
+          const origin = request.headers.get('Origin');
+          const portfolioRequest = origin === portfolioOrigin;
+          if (route.startsWith('/api/') && origin && !portfolioRequest && origin !== url.origin) {
+            return Response.json({ error: 'Page unavailable.' }, { status: 403 });
+          }
+          if (request.method === 'OPTIONS' && portfolioRequest) {
+            return new Response(null, { status: 204, headers: cors });
+          }
+          const response = await handle(request.method, route, env.SERPAPI_API_KEY,
             () => readTripInput(request.headers.get('content-type'), request.body));
+          if (portfolioRequest) {
+            for (const [header, value] of Object.entries(cors)) response.headers.set(header, value);
+          }
+          return response;
         },
       };
     `,

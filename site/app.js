@@ -12,6 +12,7 @@ const sort = document.querySelector('#sort');
 const mapSummary = document.querySelector('#map-summary');
 const mapRoute = document.querySelector('#map-route');
 const mapTotal = document.querySelector('#map-total');
+const apiOrigin = document.querySelector('meta[name="trip-api-origin"]')?.content ?? '';
 const input = (name) => form.elements.namedItem(name);
 const months = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date(2027, index, 1)));
@@ -47,12 +48,25 @@ function link(label, href) {
 }
 
 async function post(path, body) {
-  const response = await fetch(path, {
+  const response = await fetch(apiOrigin + path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error ?? 'The search could not finish.');
   return data;
+}
+
+async function getSettings() {
+  try {
+    const response = await fetch(apiOrigin + '/api/settings');
+    if (!response.ok) throw new Error('The trip planner server is unavailable.');
+    return await response.json();
+  } catch (error) {
+    if (!apiOrigin) throw error;
+    const fallback = await fetch(new URL('./settings.json', import.meta.url));
+    if (!fallback.ok) throw error;
+    return fallback.json();
+  }
 }
 
 function syncCountryLimit(preserveCount = false) {
@@ -359,9 +373,7 @@ form.addEventListener('invalid', (event) => {
 }, true);
 
 try {
-  const response = await fetch('/api/settings');
-  if (!response.ok) throw new Error('The trip planner server is unavailable.');
-  const settings = await response.json();
+  const settings = await getSettings();
   places = settings.places;
   regions = settings.regions;
   const regionPicker = input('region');

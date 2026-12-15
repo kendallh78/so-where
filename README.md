@@ -35,7 +35,9 @@ Live ground quotes, broad live date discovery, automated alerts, and indexed tim
 ## Repository layout
 
 - `site/` contains the site's HTML, CSS, browser JavaScript, and map assets.
-- `server.mjs` serves the site and the search API. `planner.mjs` handles trip planning, and `serpapi.mjs` checks fares from the server.
+- `server.mjs` runs the local preview. `server-core.mjs` serves the search API in Node and in the hosted app.
+- `planner.mjs` handles trip planning, and `serpapi.mjs` checks fares from the server.
+- `scripts/build-sites.mjs` bundles the site and search API for hosting. The deployed app reads `SERPAPI_API_KEY` from its server environment.
 - `planner.test.mjs` covers trip planning and fare checks using fixtures. `docs/project-plan.md` records the discovery plan.
 
 ## Verify

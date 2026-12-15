@@ -1,13 +1,9 @@
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { copyFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { siteFiles } from '../server-core.mjs';
 
 const root = new URL('../', import.meta.url);
 const manifest = new URL('.openai/hosting.json', root);
-const assets = await Promise.all(Object.entries(siteFiles).map(async ([route, [name, type]]) => [
-  route, [type, await readFile(new URL(`site/${name}`, root), 'utf8')],
-]));
 
 await mkdir(new URL('dist/.openai/', root), { recursive: true });
 await copyFile(manifest, new URL('dist/.openai/hosting.json', root));
@@ -18,7 +14,6 @@ await build({
     contents: `
       import { createTripApi, readTripInput } from './server-core.mjs';
       const handle = createTripApi();
-      const assets = new Map(${JSON.stringify(assets)});
       const portfolioOrigin = 'https://kendallh78.github.io';
       const cors = {
         'Access-Control-Allow-Origin': portfolioOrigin,
@@ -31,10 +26,8 @@ await build({
         async fetch(request, env) {
           const url = new URL(request.url);
           const route = url.pathname;
-          const asset = assets.get(route);
-          if (request.method === 'GET' && asset) {
-            const [type, body] = asset;
-            return new Response(body, { headers: { 'Content-Type': type + '; charset=utf-8' } });
+          if (request.method === 'GET' && route === '/') {
+            return Response.redirect(portfolioOrigin + '/so-where/', 302);
           }
           const origin = request.headers.get('Origin');
           const portfolioRequest = origin === portfolioOrigin;

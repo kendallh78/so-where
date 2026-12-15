@@ -1,0 +1,373 @@
+const day = 86_400_000;
+
+export const places = {
+  BOS: ['Boston', 'United States', 'America/New_York', [-71.06, 42.36]],
+  YYZ: ['Toronto', 'Canada', 'America/Toronto', [-79.38, 43.65], 2],
+  MEX: ['Mexico City', 'Mexico', 'America/Mexico_City', [-99.13, 19.43], 6],
+  GUA: ['Guatemala City', 'Guatemala', 'America/Guatemala', [-90.51, 14.63], 7],
+  SJO: ['San José', 'Costa Rica', 'America/Costa_Rica', [-84.08, 9.93], 7],
+  PTY: ['Panama City', 'Panama', 'America/Panama', [-79.52, 8.99], 7],
+  NAS: ['Nassau', 'Bahamas', 'America/Nassau', [-77.35, 25.04], 4],
+  MBJ: ['Montego Bay', 'Jamaica', 'America/Jamaica', [-77.92, 18.47], 5],
+  SDQ: ['Santo Domingo', 'Dominican Republic', 'America/Santo_Domingo', [-69.93, 18.48], 5],
+  BOG: ['Bogotá', 'Colombia', 'America/Bogota', [-74.08, 4.71], 8],
+  UIO: ['Quito', 'Ecuador', 'America/Guayaquil', [-78.47, -.18], 9],
+  LIM: ['Lima', 'Peru', 'America/Lima', [-77.04, -12.04], 11],
+  SCL: ['Santiago', 'Chile', 'America/Santiago', [-70.67, -33.45], 13],
+  EZE: ['Buenos Aires', 'Argentina', 'America/Argentina/Buenos_Aires', [-58.38, -34.60], 14],
+  GRU: ['São Paulo', 'Brazil', 'America/Sao_Paulo', [-46.63, -23.55], 13],
+  MVD: ['Montevideo', 'Uruguay', 'America/Montevideo', [-56.16, -34.90], 15],
+  LIS: ['Lisbon', 'Portugal', 'Europe/Lisbon', [-9.14, 38.72], 7],
+  BCN: ['Barcelona', 'Spain', 'Europe/Madrid', [2.17, 41.39], 8],
+  CDG: ['Paris', 'France', 'Europe/Paris', [2.35, 48.86], 8],
+  FCO: ['Rome', 'Italy', 'Europe/Rome', [12.50, 41.90], 9],
+  AMS: ['Amsterdam', 'Netherlands', 'Europe/Amsterdam', [4.90, 52.37], 8],
+  HND: ['Tokyo', 'Japan', 'Asia/Tokyo', [139.69, 35.68], 16],
+  ICN: ['Seoul', 'South Korea', 'Asia/Seoul', [126.98, 37.57], 17],
+  PEK: ['Beijing', 'China', 'Asia/Shanghai', [116.41, 39.90], 20],
+  UBN: ['Ulaanbaatar', 'Mongolia', 'Asia/Ulaanbaatar', [106.91, 47.92], 24],
+  HKT: ['Phuket', 'Thailand', 'Asia/Bangkok', [98.39, 7.88], 23],
+  LGK: ['Langkawi', 'Malaysia', 'Asia/Kuala_Lumpur', [99.73, 6.35], 24],
+  SGN: ['Ho Chi Minh City', 'Vietnam', 'Asia/Ho_Chi_Minh', [106.70, 10.78], 23],
+  DEL: ['Delhi', 'India', 'Asia/Kolkata', [77.21, 28.61], 17],
+  KTM: ['Kathmandu', 'Nepal', 'Asia/Kathmandu', [85.32, 27.72], 21],
+  CMB: ['Colombo', 'Sri Lanka', 'Asia/Colombo', [79.86, 6.93], 21],
+  ALA: ['Almaty', 'Kazakhstan', 'Asia/Almaty', [76.89, 43.24], 20],
+  TAS: ['Tashkent', 'Uzbekistan', 'Asia/Tashkent', [69.24, 41.31], 19],
+  BSZ: ['Bishkek', 'Kyrgyzstan', 'Asia/Bishkek', [74.57, 42.87], 21],
+  IST: ['Istanbul', 'Türkiye', 'Europe/Istanbul', [28.97, 41.01], 10],
+  AMM: ['Amman', 'Jordan', 'Asia/Amman', [35.93, 31.95], 14],
+  MCT: ['Muscat', 'Oman', 'Asia/Muscat', [58.41, 23.59], 17],
+  DXB: ['Dubai', 'United Arab Emirates', 'Asia/Dubai', [55.27, 25.20], 14],
+  CMN: ['Casablanca', 'Morocco', 'Africa/Casablanca', [-7.59, 33.57], 10],
+  TUN: ['Tunis', 'Tunisia', 'Africa/Tunis', [10.17, 36.81], 13],
+  CAI: ['Cairo', 'Egypt', 'Africa/Cairo', [31.24, 30.04], 14],
+  NBO: ['Nairobi', 'Kenya', 'Africa/Nairobi', [36.82, -1.29], 18],
+  DAR: ['Dar es Salaam', 'Tanzania', 'Africa/Dar_es_Salaam', [39.21, -6.79], 20],
+  JNB: ['Johannesburg', 'South Africa', 'Africa/Johannesburg', [28.04, -26.20], 19],
+  SYD: ['Sydney', 'Australia', 'Australia/Sydney', [151.21, -33.87], 27],
+  AKL: ['Auckland', 'New Zealand', 'Pacific/Auckland', [174.76, -36.85], 25],
+  NAN: ['Nadi', 'Fiji', 'Pacific/Fiji', [177.42, -17.78], 25],
+  APW: ['Apia', 'Samoa', 'Pacific/Apia', [-171.75, -13.83], 31],
+  VLI: ['Port Vila', 'Vanuatu', 'Pacific/Efate', [168.32, -17.73], 30],
+};
+
+export const regionGroups = {
+  Americas: ['North America', 'Central America', 'Caribbean', 'South America'],
+  Europe: ['Europe'],
+  Asia: ['East Asia', 'Southeast Asia', 'South Asia', 'Central Asia', 'Middle East'],
+  Africa: ['North Africa', 'Sub-Saharan Africa'],
+  Oceania: ['Australia & New Zealand', 'Pacific Islands'],
+};
+
+export const regions = {
+  'North America': ['YYZ', 'MEX'],
+  'Central America': ['GUA', 'SJO', 'PTY'],
+  Caribbean: ['NAS', 'MBJ', 'SDQ'],
+  'South America': ['BOG', 'UIO', 'LIM', 'SCL', 'EZE', 'GRU', 'MVD'],
+  Europe: ['LIS', 'BCN', 'CDG', 'FCO', 'AMS'],
+  'East Asia': ['HND', 'ICN', 'PEK', 'UBN'],
+  'Southeast Asia': ['HKT', 'LGK', 'SGN'],
+  'South Asia': ['DEL', 'KTM', 'CMB'],
+  'Central Asia': ['ALA', 'TAS', 'BSZ'],
+  'Middle East': ['IST', 'AMM', 'MCT', 'DXB'],
+  'North Africa': ['CMN', 'TUN', 'CAI'],
+  'Sub-Saharan Africa': ['NBO', 'DAR', 'JNB'],
+  'Australia & New Zealand': ['SYD', 'AKL'],
+  'Pacific Islands': ['NAN', 'APW', 'VLI'],
+};
+
+export const modes = ['Flight', 'Bus', 'Train', 'Ferry'];
+export const minimumDealDiscount = 35;
+export const months = 'January February March April May June July August September October November December'.split(' ');
+const clocks = Object.fromEntries(Object.entries(places).map(([code, [, , timeZone]]) =>
+  [code, new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'short' })]));
+
+export function today() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: places.BOS[2] }).format(new Date());
+}
+
+export function shift(date, days) {
+  return new Date(Date.parse(date) + days * day).toISOString().slice(0, 10);
+}
+
+function daysBetween(a, b) {
+  return (Date.parse(b) - Date.parse(a)) / day;
+}
+
+export function localTime(instant, code) {
+  return clocks[code].format(instant);
+}
+
+export function utcTime(local, code) {
+  const target = Date.parse(local.replace(' ', 'T') + 'Z');
+  let instant = target;
+  for (let i = 0; i < 2; i++) {
+    instant += target - Date.parse(localTime(instant, code).replace(' ', 'T') + 'Z');
+  }
+  return instant;
+}
+
+export function interpret(prompt) {
+  const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[–-]/g, ' ');
+  const phrase = normalize(prompt);
+  if (/\bsouth\s?east asia\b/.test(phrase) && /\bsouth\s?west asia\b/.test(phrase)) {
+    throw new Error('Choose Southeast Asia or the Middle East for this search.');
+  }
+  const included = Object.entries(places).filter(([code, [city, country]]) =>
+    code !== 'BOS' && [city, country].some((name) => new RegExp(`\\b${normalize(name)}\\b`).test(phrase))).map(([code]) => code);
+  const namedRegion = Object.keys(regions).find((name) => new RegExp(`\\b${normalize(name)}\\b`).test(phrase));
+  const inferredRegion = included.length && Object.keys(regions).find((name) => included.every((code) => regions[name].includes(code)));
+  const region = (/\bsouth\s+east asia\b/.test(phrase) ? 'Southeast Asia' :
+    /\bsouth\s?west asia\b/.test(phrase) ? 'Middle East' : null) || namedRegion ||
+    inferredRegion || (/\boceania\b/.test(phrase) ? 'Pacific Islands' : null);
+  const month = months.findIndex((name) => new RegExp(`\\b${name.toLowerCase()}\\b`).test(phrase)) + 1;
+  const year = /\b20\d{2}\b/.exec(phrase)?.[0];
+  const duration = /\b(one|two|three|four|\d+)\s*(weeks?|days?)\b/.exec(phrase);
+  const number = duration && (Number(duration[1]) || { one: 1, two: 2, three: 3, four: 4 }[duration[1]]);
+  const count = /\b(two|three|four|five|[2-5])\s+countr(?:y|ies)\b/.exec(phrase)?.[1];
+  const banned = modes.filter((mode) => new RegExp(`\\b(no|skip|without) ${mode.toLowerCase()}(?:es|s)?\\b`).test(phrase));
+  const by = /\b(?:back|home|return|returning)(?:\s+[a-z]+){0,3}\s+by\s+([a-z]+)\s+(\d{1,2})\b/.exec(phrase);
+  const minStay = /\b(?:at least|min(?:imum)?)\s+(\d+)\s+nights?\b/.exec(phrase)?.[1];
+  const budget = /\b(?:under|below|up to|max(?:imum)?|budget(?: of)?)\s+\$([\d,]+)/.exec(phrase)?.[1];
+  const bag = /\b(?:no bags?|personal item only)\b/.test(phrase) ? 'none'
+    : /\bchecked bag\b/.test(phrase) ? 'checked'
+      : /\bcarry on\b/.test(phrase) ? 'carry-on' : null;
+  return {
+    ...(region || /\banywhere\b/.test(phrase) ? { region: region ?? 'Anywhere' } : {}),
+    ...(month || /\b(whenever|any month|anytime)\b/.test(phrase) ? { month } : {}),
+    ...(month && year ? { year: Number(year) } : {}),
+    ...(duration ? { duration: number * (duration[2].startsWith('week') ? 7 : 1) } : {}),
+    ...(/\bexactly\b/.test(phrase) && duration ? { flex: 0 } : {}),
+    ...(count ? { countries: Number(count) || { two: 2, three: 3, four: 4, five: 5 }[count] } : {}),
+    ...(included.length ? { included } : {}),
+    ...(by ? { returnBy: { month: months.findIndex((name) => name.toLowerCase() === by[1]) + 1, day: Number(by[2]) } } : {}),
+    ...(minStay ? { minStay: Number(minStay) } : {}),
+    ...(budget ? { budget: Number(budget.replaceAll(',', '')) } : {}),
+    ...(bag ? { bag } : {}),
+    ...(/\b(no|avoid|skip) overnight\b/.test(phrase) ? { overnight: false } : {}),
+    ...(/\bflights? only\b|\bno ground transport\b/.test(phrase) ? { modes: ['Flight'] } :
+      banned.length ? { modes: modes.filter((mode) => !banned.includes(mode)) } : {}),
+  };
+}
+
+function integer(value, low, high, label) {
+  if (!Number.isInteger(value) || value < low || value > high) {
+    throw new Error(`${label} must be between ${low} and ${high}.`);
+  }
+  return value;
+}
+
+function isoDate(date) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !Number.isFinite(Date.parse(date)) || shift(date, 0) !== date) throw new Error('Enter a valid return date.');
+  return date;
+}
+
+export function criteria(input, now = today()) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Enter your trip details.');
+  const {
+    region = 'Anywhere', month = 0, duration = 14, flex = 2, minStay = 2,
+    modes: allowed = modes, overnight = true, maxHours = 32, included = [], returnBy, budget = null, bag = 'none',
+  } = input;
+  if (region !== 'Anywhere' && !Object.hasOwn(regions, region)) throw new Error('Select a supported region.');
+  const maxCountries = Math.min(5, regions[region]?.length ?? 5);
+  const countries = input.countries ?? Math.min(3, maxCountries);
+  integer(month, 0, 12, 'Month');
+  integer(duration, 3, 45, 'Trip length');
+  integer(flex, 0, 7, 'Date flexibility');
+  if (maxCountries === 2 && countries !== 2) throw new Error(`${region} supports two countries in this preview.`);
+  integer(countries, 2, maxCountries, 'Number of countries');
+  integer(minStay, 1, 14, 'Minimum nights');
+  integer(maxHours, 2, 72, 'Maximum leg hours');
+  if (budget !== null) integer(budget, 1, 100_000, 'Transport budget');
+  if (!['none', 'carry-on', 'checked'].includes(bag)) throw new Error('Choose a baggage option.');
+  if (!Array.isArray(allowed) || !allowed.length || allowed.some((mode) => !modes.includes(mode))) {
+    throw new Error('Select at least one transport mode.');
+  }
+  if (!Array.isArray(included) || included.some((code) => code === 'BOS' || !Object.hasOwn(places, code))) {
+    throw new Error('Choose supported destinations.');
+  }
+  if (typeof overnight !== 'boolean') throw new Error('Choose whether overnight travel is allowed.');
+  const year = Number(now.slice(0, 4));
+  const monthYear = input.year ?? year + Number(month < Number(now.slice(5, 7)));
+  if (input.year !== undefined) integer(input.year, year, year + 1, 'Travel year');
+  const monthStart = `${monthYear}-${String(month).padStart(2, '0')}-01`;
+  const start = month ? [now, monthStart].sort().at(-1) : now;
+  const end = month ? new Date(Date.UTC(monthYear, month, 0)).toISOString().slice(0, 10) : shift(now, 181);
+  if (start > end) throw new Error('Choose a travel month in the future.');
+  let deadline = null;
+  if (typeof returnBy === 'string' && returnBy) deadline = isoDate(returnBy);
+  if (returnBy && typeof returnBy === 'object') {
+    const returnMonth = integer(returnBy.month, 1, 12, 'Return month');
+    const returnDay = integer(returnBy.day, 1, 31, 'Return day');
+    const returnYear = Number(start.slice(0, 4)) + Number(returnMonth < Number(start.slice(5, 7)));
+    deadline = isoDate(`${returnYear}-${String(returnMonth).padStart(2, '0')}-${String(returnDay).padStart(2, '0')}`);
+  }
+  if (deadline && deadline < start) throw new Error('The return deadline is before your departure window.');
+  return { region, start, end, duration, flex, countries, minStay, modes: allowed, overnight, maxHours, included, deadline, budget, bag };
+}
+
+const flight = (price, hours, time = '13:00') => ({ mode: 'Flight', price, hours, time, sources: [] });
+const rail = 'https://www.sncf-connect.com/en-en/train/route/barcelona/paris';
+const coach = 'https://global.flixbus.com/bus-routes/bus-lisbon-barcelona';
+const ferrySchedule = 'https://telagaterminal.com/ferry-trips.html';
+const ferryConnection = 'https://www.smartenplus.co.th/trips/phuket/koh-lipe';
+const fares = {
+  'BOS-LIS': [flight(310, 6.5, '20:00')], 'BOS-BCN': [flight(465, 7.25, '19:00')],
+  'BOS-CDG': [flight(363, 7, '18:30')], 'LIS-BOS': [flight(368, 7.5, '10:00')],
+  'BCN-BOS': [flight(430, 8, '11:00')], 'CDG-BOS': [flight(325, 8, '11:00')],
+  'LIS-BCN': [flight(123, 1.8), { mode: 'Bus', price: 78, hours: 16, time: '07:00', sources: [{ name: 'FlixBus route', url: coach }] }],
+  'BCN-LIS': [flight(100, 1.9)], 'LIS-CDG': [flight(106, 2.6)], 'CDG-LIS': [flight(110, 2.6)],
+  'BCN-CDG': [flight(142, 2), { mode: 'Train', price: 91, hours: 7, time: '09:20', sources: [{ name: 'SNCF route', url: rail }] }],
+  'CDG-BCN': [flight(127, 2)],
+  'BOS-FCO': [flight(485, 8.3, '19:00')], 'FCO-BOS': [flight(498, 9.2, '10:00')],
+  'BOS-AMS': [flight(454, 7.1, '19:00')], 'AMS-BOS': [flight(457, 8.2, '11:00')],
+  'CDG-FCO': [flight(110, 2.1)], 'FCO-CDG': [flight(100, 2.2)],
+  'FCO-AMS': [flight(115, 2.7)], 'AMS-FCO': [flight(117, 2.3)],
+  'CDG-AMS': [flight(113, 1.4)], 'AMS-CDG': [flight(110, 1.4)],
+  'FCO-LIS': [flight(142, 3)], 'LIS-FCO': [flight(138, 3)],
+  'BOS-HKT': [flight(538, 23, '21:00')], 'BOS-LGK': [flight(588, 24, '21:00')],
+  'BOS-SGN': [flight(520, 23, '21:00')], 'HKT-BOS': [flight(605, 23, '10:00')],
+  'LGK-BOS': [flight(615, 25, '10:00')], 'SGN-BOS': [flight(552, 23, '09:00')],
+  'HKT-LGK': [flight(168, 5), {
+    mode: 'Ferry', price: 129, hours: 9, time: '08:30', via: 'Koh Lipe',
+    sources: [{ name: 'SmartEnPlus first sailing', url: ferryConnection }, { name: 'Telaga timetable', url: ferrySchedule }],
+  }],
+  'LGK-HKT': [flight(150, 5)], 'HKT-SGN': [flight(139, 4.5)], 'SGN-HKT': [flight(134, 4.5)],
+  'LGK-SGN': [flight(132, 4.5)], 'SGN-LGK': [flight(129, 4.5)],
+  'BOS-IST': [flight(449, 9.5, '21:00')], 'BOS-AMM': [flight(520, 14, '19:00')],
+  'BOS-MCT': [flight(590, 16, '19:00')], 'IST-BOS': [flight(465, 11, '09:00')],
+  'AMM-BOS': [flight(566, 15, '10:00')], 'MCT-BOS': [flight(590, 17, '09:00')],
+  'IST-AMM': [flight(148, 2.3)], 'AMM-IST': [flight(142, 2.4)], 'IST-MCT': [flight(192, 4.7)],
+  'MCT-IST': [flight(185, 5.1)], 'AMM-MCT': [flight(163, 3)], 'MCT-AMM': [flight(159, 3.3)],
+};
+
+const regionalHours = {
+  'North America': 6, 'Central America': 3.5, Caribbean: 4, 'South America': 5,
+  Europe: 3, 'East Asia': 4, 'Southeast Asia': 4.5, 'South Asia': 4, 'Central Asia': 3,
+  'Middle East': 4, 'North Africa': 5, 'Sub-Saharan Africa': 5.5,
+  'Australia & New Zealand': 4, 'Pacific Islands': 5,
+};
+
+function legOptions(from, to, useCalendar) {
+  const known = fares[`${from}-${to}`];
+  if (known || !useCalendar) return known ?? [];
+  const region = Object.keys(regionalHours).find((name) => regions[name].includes(from) && regions[name].includes(to));
+  const hours = from === 'BOS' ? places[to][4] : to === 'BOS' ? places[from][4] : regionalHours[region];
+  if (!hours) return [];
+  // shortcut: approximate flight blocks seed calendar dates; exact seller results validate the schedule.
+  return [{ mode: 'Flight', hours, time: from === 'BOS' ? '18:00' : '10:00', sources: [] }];
+}
+
+function* arrangements(codes, length, prefix = []) {
+  if (prefix.length === length) {
+    yield prefix;
+    return;
+  }
+  for (const code of codes) yield* arrangements(codes.filter((other) => other !== code), length, [...prefix, code]);
+}
+
+function* schedules(route, request, date, calendars, index = 0, legs = []) {
+  if (index === route.length - 1) {
+    const nights = daysBetween(legs[0].depart.slice(0, 10), legs.at(-1).arrive.slice(0, 10));
+    if (Math.abs(nights - request.duration) <= request.flex) yield { legs, nights };
+    return;
+  }
+  const from = route[index];
+  const to = route[index + 1];
+  const pair = `${from}-${to}`;
+  const options = legOptions(from, to, Boolean(calendars));
+  if (!options.length) return;
+
+  // shortcut: try a small set of stay lengths until calendar coverage supports a wider search.
+  const stay = Math.max(request.minStay, Math.floor((request.duration - 2) / request.countries));
+  const stays = index ? [...new Set([request.minStay, stay, stay + 1, stay + 2])] : [0];
+  for (const nights of stays) {
+    const departure = shift(date, nights);
+    for (const option of options) {
+      if (!request.modes.includes(option.mode) || option.hours > request.maxHours) continue;
+      if (option.mode === 'Ferry' && (departure < '2026-11-01' || departure > '2027-04-15')) continue;
+      const price = calendars ? calendars.get(pair)?.get(departure) : option.price;
+      if (price === undefined) continue;
+      const depart = `${departure} ${option.time}`;
+      const arrive = localTime(utcTime(depart, from) + option.hours * 3_600_000, to);
+      const arrival = arrive.slice(0, 10);
+      if (request.deadline && arrival > request.deadline) continue;
+      const first = legs[0]?.depart.slice(0, 10) ?? departure;
+      const remainingStays = route.length - index - 2;
+      if (daysBetween(first, arrival) + remainingStays * request.minStay > request.duration + request.flex) continue;
+      if (!request.overnight && index > 0 && index < route.length - 2 && departure !== arrival) continue;
+      yield* schedules(route, request, arrival, calendars, index + 1, [...legs, {
+        from, to, mode: option.mode, depart, arrive, hours: option.hours, via: option.via,
+        price, sources: option.sources,
+      }]);
+    }
+  }
+}
+
+export function* countryLoops(request, useCalendar = false) {
+  const groups = request.region === 'Anywhere' ? Object.values(regions) : [regions[request.region]];
+  for (const group of groups) {
+    for (const stops of arrangements(group, request.countries)) {
+      if (request.included.some((code) => !stops.includes(code))) continue;
+      const route = ['BOS', ...stops, 'BOS'];
+      const hours = route.slice(1).map((to, i) => {
+        const options = legOptions(route[i], to, useCalendar).filter((option) => request.modes.includes(option.mode));
+        return Math.min(...options.map((option) => option.hours));
+      });
+      if (hours.every((value) => value <= request.maxHours)) {
+        yield { route, hours: hours.reduce((sum, value) => sum + value, 0) };
+      }
+    }
+  }
+}
+
+export function plan(request, { routes, calendars } = {}) {
+  const candidates = new Map();
+  // shortcut: sample searches step by week; real calendars evaluate every departure in their narrower window.
+  const step = calendars ? 1 : 7;
+  const dates = [...new Set([request.start, request.end, ...Array.from({
+    length: Math.floor(daysBetween(request.start, request.end) / step),
+  }, (_, i) => shift(request.start, (i + 1) * step))])];
+  for (const { route } of routes ?? countryLoops(request, Boolean(calendars))) {
+    for (const date of dates) {
+      for (const trip of schedules(route, request, date, calendars)) {
+        const key = route.join('-') + ' ' + trip.legs.map((leg) => leg.mode).join('-');
+        const total = trip.legs.reduce((sum, leg) => sum + leg.price, 0);
+        const previous = candidates.get(key);
+        if (!previous || total < previous.total || (total === previous.total &&
+          Math.abs(trip.nights - request.duration) < Math.abs(previous.nights - request.duration))) {
+          candidates.set(key, { ...trip, route, total, currency: 'USD', status: calendars ? 'estimate' : 'sample' });
+        }
+      }
+    }
+  }
+  return [...candidates.values()].sort((a, b) => a.total - b.total || a.nights - b.nights).slice(0, 5);
+}
+
+export function evaluateDeal(total, insights, now = today()) {
+  if (!Number.isFinite(total) || total <= 0 || !Array.isArray(insights?.price_history)) return null;
+  const end = Date.parse(now) / 1000;
+  const start = end - 90 * 86_400;
+  const prices = new Map();
+  for (const entry of insights.price_history) {
+    if (!Array.isArray(entry)) continue;
+    const [time, price] = entry;
+    if (!Number.isFinite(time) || time < start || time >= end || !Number.isFinite(price) || price <= 0) continue;
+    const date = Math.floor(time / 86_400);
+    if (!prices.has(date) || prices.get(date).time < time) prices.set(date, { time, price });
+  }
+  if (prices.size < 7) return null;
+  const average = [...prices.values()].reduce((sum, point) => sum + point.price, 0) / prices.size;
+  const typicalLow = insights?.typical_price_range?.[0];
+  if (total * 100 > average * (100 - minimumDealDiscount) ||
+    (Number.isFinite(typicalLow) && typicalLow > 0 && total >= typicalLow)) return null;
+  return { average, observations: prices.size, discount: Math.floor((average - total) * 100 / average) };
+}
+
+export function qualifyingDeals(trips, budget) {
+  return trips.filter((trip) =>
+    trip.status === 'quoted' && trip.deal && trip.deal.discount >= minimumDealDiscount &&
+    (budget === null || trip.total <= budget));
+}

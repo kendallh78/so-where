@@ -1,0 +1,417 @@
+import { mapCenter, mapDots, mapWidth, overviewFrame, overviewPan, overviewRegions } from './launch-art.js';
+
+const land = ['#1c503c', '#194939', '#21523c', '#1b4e3c', '#22553e', '#1e4938', '#204d39'];
+const lime = '#d4f876';
+const labelPositions = { France: [-.2, 46.5], Spain: [-3.7, 39.8], Portugal: [-8.35, 40.95] };
+const canvas = document.querySelector('#route-map');
+const ctx = canvas.getContext('2d');
+const workspace = canvas.closest('.workspace');
+const intro = document.querySelector('#launch-intro');
+const zoomIn = document.querySelector('#zoom-in');
+const zoomOut = document.querySelector('#zoom-out');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const overview = { lon: 0, lat: 12, spanX: 360, spanY: 160 };
+const overviewDots = new Path2D();
+for (const [x, y] of mapDots) {
+  overviewDots.moveTo(x + 3.6, y);
+  overviewDots.arc(x, y, 3.6, 0, 2 * Math.PI);
+}
+const overviewTile = document.createElement('canvas');
+overviewTile.width = mapWidth;
+overviewTile.height = 900;
+const overviewCtx = overviewTile.getContext('2d');
+overviewCtx.fillStyle = '#8bc3a0';
+overviewCtx.fill(overviewDots);
+
+const tile = document.createElement('canvas');
+tile.width = tile.height = 5;
+const tileCtx = tile.getContext('2d');
+tileCtx.fillStyle = '#afd19b36';
+tileCtx.beginPath();
+tileCtx.arc(2.5, 2.5, .75, 0, 2 * Math.PI);
+tileCtx.fill();
+const dottedLand = ctx.createPattern(tile, 'repeat');
+let camera = overview;
+let destination = overview;
+let cameraFrame;
+let driftFrame;
+let driftTime = 0;
+let preview = null;
+let highlightedDots = [];
+let rippleProgress = 1;
+let glow = 0;
+let world = null;
+let route = [];
+let trip = null;
+let places = {};
+let zoom = 1;
+
+function badge(message, x, y, maxWidth) {
+  ctx.font = '650 13px system-ui, sans-serif';
+  const w = ctx.measureText(message).width + 19;
+  x = Math.max(6, Math.min(x, maxWidth - w - 6));
+  ctx.shadowColor = '#061b1666';
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = '#fbfaf4';
+  ctx.beginPath();
+  ctx.roundRect(x, y - 13, w, 26, 7);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#17382f';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(message, x + 9, y + 0.5);
+}
+
+function legLine(start, end, flight) {
+  const [x, y] = start;
+  const [toX, toY] = end;
+  const bend = Math.min(flight ? 95 : 32, Math.abs(toX - x) * .19 + 6);
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.quadraticCurveTo((x + toX) / 2, (y + toY) / 2 - bend, toX, toY);
+  ctx.lineCap = 'round';
+  ctx.setLineDash(flight ? [8, 5] : []);
+  ctx.strokeStyle = lime;
+  ctx.lineWidth = flight ? 2.5 : 3.2;
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function unwrap(lon, center) {
+  return center + (((lon - center + 180) % 360 + 360) % 360) - 180;
+}
+
+function smooth(value) {
+  const progress = Math.max(0, Math.min(1, value));
+  return progress * progress * (3 - 2 * progress);
+}
+
+function viewFor(points) {
+  if (!points.length) return overview;
+  const xs = points.map(([lon]) => unwrap(lon, points[0][0]));
+  const ys = points.map(([, lat]) => lat);
+  const left = Math.min(...xs);
+  const right = Math.max(...xs);
+  const top = Math.max(...ys);
+  const bottom = Math.min(...ys);
+  return {
+    lon: (left + right) / 2,
+    lat: (top + bottom) / 2,
+    spanX: right - left + 17,
+    spanY: top - bottom + 12,
+  };
+}
+
+function containsDot(outline, x, y) {
+  let inside = false;
+  let [previousX, previousY] = outline.at(-1);
+  for (const [nextX, nextY] of outline) {
+    if ((nextY > y) !== (previousY > y) &&
+      x < nextX + (previousX - nextX) * (y - nextY) / (previousY - nextY)) inside = !inside;
+    previousX = nextX;
+    previousY = nextY;
+  }
+  return inside;
+}
+
+function dotsForRegion(region) {
+  return (overviewRegions[region] ?? []).flatMap((outline) => {
+    const dots = mapDots.filter(([x, y]) => containsDot(outline, x, y));
+    if (!dots.length) return [];
+    const centerX = dots.reduce((sum, [x]) => sum + x, 0) / dots.length;
+    const centerY = dots.reduce((sum, [, y]) => sum + y, 0) / dots.length;
+    const distances = dots.map(([x, y]) => Math.hypot(x - centerX, y - centerY));
+    const reach = Math.max(1, ...distances);
+    return dots.map(([x, y], i) => ({ x, y, delay: .66 * distances[i] / reach }));
+  });
+}
+
+function drawHighlightedDots(opacity) {
+  ctx.fillStyle = lime;
+  for (const { x, y, delay } of highlightedDots) {
+    const reveal = smooth((rippleProgress - delay) / .26);
+    if (!reveal) continue;
+    const crest = Math.sin(Math.PI * reveal);
+    ctx.globalAlpha = opacity * glow * (.87 * reveal + .13 * crest);
+    ctx.beginPath();
+    ctx.arc(x, y, 3.6 + 1.1 * crest, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+}
+
+function drawOverview(width, height, opacity) {
+  ctx.save();
+  const bounds = workspace.getBoundingClientRect();
+  const showSmallWorld = destination === overview && !workspace.classList.contains('world-overview');
+  const frame = showSmallWorld ? overviewFrame(width, height) : overviewFrame(bounds.width, bounds.height);
+  const scale = frame.scale * zoom * Math.min(1.65, overview.spanX / camera.spanX);
+  const pan = unwrap(camera.lon, 0) * mapWidth / 360;
+  ctx.translate(width / 2 - pan * scale, height * .48 + (camera.lat - overview.lat) * 5 * scale);
+  ctx.scale(scale, scale);
+  ctx.translate(-mapCenter.x, -mapCenter.y);
+  ctx.globalAlpha = .25 * opacity;
+  ctx.drawImage(overviewTile, 0, 0);
+  if (glow > 0) drawHighlightedDots(opacity);
+  ctx.restore();
+}
+
+function countryShape([name, color, lon, lat, rank, polygons]) {
+  const path = new Path2D();
+  let left = 180;
+  let right = -180;
+  let bottom = 90;
+  let top = -90;
+  for (const polygon of polygons) {
+    for (const ring of polygon) {
+      for (let i = 0; i < ring.length; i++) {
+        const [x, y] = ring[i];
+        if (i === 0) path.moveTo(x, -y);
+        else path.lineTo(x, -y);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        bottom = Math.min(bottom, y);
+        top = Math.max(top, y);
+      }
+      path.closePath();
+    }
+  }
+  return { name, lon, lat, rank, path, left, right, bottom, top, fill: land[(color - 1) % land.length] ?? land[0] };
+}
+
+function drawCountries(width, height, horizontalScale, scale, opacity) {
+  const { lon, lat } = camera;
+  const frame = width / (2 * horizontalScale);
+  const north = lat + height * .48 / scale;
+  const south = lat - height * .52 / scale;
+  const offset = Math.round(lon / 360) * 360;
+  const shifts = [offset];
+  if (lon + frame > offset + 180) shifts.push(offset + 360);
+  if (lon - frame < offset - 180) shifts.push(offset - 360);
+
+  ctx.save();
+  ctx.translate(width / 2 - lon * horizontalScale, height * .48 + lat * scale);
+  ctx.scale(horizontalScale, scale);
+  dottedLand.setTransform(new DOMMatrix([1 / horizontalScale, 0, 0, 1 / scale, 0, 0]));
+  ctx.globalAlpha = opacity;
+  ctx.strokeStyle = '#8ebd8f82';
+  ctx.lineWidth = .75 / scale;
+  for (const shift of shifts) {
+    const west = lon - frame - shift;
+    const east = lon + frame - shift;
+    ctx.save();
+    ctx.translate(shift, 0);
+    for (const country of world) {
+      if (country.right < west || country.left > east || country.top < south || country.bottom > north) continue;
+      ctx.fillStyle = country.fill;
+      ctx.fill(country.path, 'evenodd');
+      ctx.fillStyle = dottedLand;
+      ctx.fill(country.path, 'evenodd');
+      ctx.stroke(country.path);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function draw() {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const dpr = Math.min(devicePixelRatio, 2);
+  const canvasWidth = Math.round(width * dpr);
+  const canvasHeight = Math.round(height * dpr);
+  if (canvas.width !== canvasWidth || canvas.height !== canvasHeight) {
+    canvas.width = canvasWidth;
+    canvas.height = canvasHeight;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const stops = route.slice(1, -1).map((code) => places[code][3]);
+  const { lon: centerLon, lat: centerLat, spanX, spanY } = camera;
+  const ratio = Math.cos(centerLat * Math.PI / 180);
+  const scale = zoom * Math.min(width * .89 / (spanX * ratio), height * .8 / spanY);
+  const projectX = (lon) => width / 2 + (lon - centerLon) * ratio * scale;
+  const projectY = (lat) => height * .48 - (lat - centerLat) * scale;
+  const project = ([lon, lat]) => [projectX(unwrap(lon, centerLon)), projectY(lat)];
+  const detail = smooth((overview.spanX - spanX / zoom - 18) / 135);
+  ctx.clearRect(0, 0, width, height);
+
+  if (detail < 1 || !world) drawOverview(width, height, world ? 1 - detail : 1);
+  if (world && detail > 0) drawCountries(width, height, ratio * scale, scale, detail);
+
+  const dots = stops.map(project);
+  const labelOpacity = smooth((135 - spanX) / 64);
+  if (world && labelOpacity > 0) {
+    const occupied = [];
+    ctx.globalAlpha = labelOpacity;
+    ctx.font = '650 11px system-ui, sans-serif';
+    ctx.fillStyle = '#e2edb8';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const { name, lon, lat, rank } of world) {
+      const [labelLon, labelLat] = labelPositions[name] ?? [lon, lat];
+      const [x, y] = project([labelLon, labelLat]);
+      if (rank > (width < 500 ? 3 : 4) || y < 25 || y > height - 90 ||
+        dots.some(([dx, dy]) => Math.abs(dx - x) < 72 && Math.abs(dy - y) < 29)) continue;
+      const label = name.toUpperCase();
+      const half = ctx.measureText(label).width / 2 + 4;
+      if (x - half < 8 || x + half > width - 8 ||
+        occupied.some(([left, right, row]) => Math.abs(y - row) < 15 && x - half < right && x + half > left)) continue;
+      occupied.push([x - half, x + half, y]);
+      ctx.fillText(label, x, y);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (!dots.length) return;
+
+  const first = dots[0];
+  const last = dots.at(-1);
+  const isWest = unwrap(places.BOS[3][0], centerLon) < centerLon;
+  const inbound = [isWest ? -6 : width + 6, Math.min(height * .65, height - 100)];
+  const outbound = [isWest ? -6 : width + 6, Math.max(52, height * .17)];
+  legLine(inbound, first, true);
+  legLine(last, outbound, true);
+  for (let i = 1; i < dots.length; i++) legLine(dots[i - 1], dots[i], trip.legs[i].mode === 'Flight');
+  badge('From Boston', isWest ? 16 : width - 117, inbound[1] - 24, width);
+  badge('To Boston', isWest ? 16 : width - 100, outbound[1] - 20, width);
+
+  for (const [i, [x, y]] of dots.entries()) {
+    if (x < -16 || x > width + 16 || y < -16 || y > height + 16) continue;
+    ctx.beginPath();
+    ctx.arc(x, y, 15, 0, Math.PI * 2);
+    ctx.fillStyle = '#0c2923';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = lime;
+    ctx.stroke();
+    ctx.fillStyle = '#fbfaf4';
+    ctx.font = '750 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(i + 1, x, y + 1);
+    const label = places[route[i + 1]][0];
+    ctx.font = '650 13px system-ui, sans-serif';
+    const labelWidth = ctx.measureText(label).width + 19;
+    badge(label, x + 20 + labelWidth > width - 6 ? x - 20 - labelWidth : x + 20, y, width);
+  }
+}
+
+function updateZoom(value) {
+  zoom = Math.max(.8, Math.min(1.6, Math.round(value * 10) / 10));
+  zoomIn.disabled = zoom >= 1.6;
+  zoomOut.disabled = zoom <= .8;
+  draw();
+  syncDrift();
+}
+
+function syncDrift() {
+  cancelAnimationFrame(driftFrame);
+  if (destination !== overview || camera.spanX !== overview.spanX || zoom !== 1 ||
+    preview || !workspace.classList.contains('world-overview') ||
+    !intro.hidden || document.hidden || reducedMotion.matches) return;
+
+  let previous = performance.now();
+  function drift(now) {
+    const elapsed = Math.max(0, Math.min(now - previous, 50));
+    previous = now;
+    driftTime += elapsed;
+    camera = { ...overview, lon: idleLongitude() };
+    draw();
+    driftFrame = requestAnimationFrame(drift);
+  }
+  driftFrame = requestAnimationFrame(drift);
+}
+
+function idleLongitude() {
+  return Math.sin(driftTime * 2 * Math.PI / 26000) * overviewPan * 360 / mapWidth;
+}
+
+function sameView(first, second) {
+  return first === second || (first && second &&
+    first.lon === second.lon && first.lat === second.lat && first.spanX === second.spanX && first.spanY === second.spanY);
+}
+
+function moveTo(view, highlight) {
+  if (sameView(view, destination) && highlight === preview) {
+    draw();
+    syncDrift();
+    return;
+  }
+
+  cancelAnimationFrame(cameraFrame);
+  cancelAnimationFrame(driftFrame);
+  destination = view;
+  preview = highlight;
+  const from = camera;
+  const target = view === overview ? { ...view, lon: idleLongitude() } : view;
+  const endLon = unwrap(target.lon, from.lon);
+  const moves = !sameView(from, target);
+  const zoomingIn = moves && from.spanX === overview.spanX && view !== overview;
+  const delay = zoomingIn ? 120 : 0;
+  const duration = moves ? 1000 : 760;
+  const initialGlow = glow;
+  const initialRipple = rippleProgress;
+  if (highlight) highlightedDots = dotsForRegion(highlight);
+  const start = performance.now();
+
+  function animate(now) {
+    const elapsed = now - start;
+    const progress = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, (elapsed - delay) / duration));
+    if (progress === 1) {
+      glow = highlight ? 1 : 0;
+      rippleProgress = 1;
+      camera = target;
+      draw();
+      syncDrift();
+      return;
+    }
+    if (highlight) {
+      rippleProgress = moves ? Math.max(0, 2 * progress - 1) : progress;
+      glow = 1;
+    } else {
+      rippleProgress = Math.min(1, initialRipple + Math.max(0, elapsed) / duration);
+      glow = initialGlow * (1 - smooth(progress / .58));
+    }
+    const ease = smooth(progress);
+    camera = progress === 0 ? from : {
+      lon: from.lon + (endLon - from.lon) * ease,
+      lat: from.lat + (view.lat - from.lat) * ease,
+      spanX: from.spanX * (view.spanX / from.spanX) ** ease,
+      spanY: from.spanY * (view.spanY / from.spanY) ** ease,
+    };
+    draw();
+    cameraFrame = requestAnimationFrame(animate);
+  }
+
+  animate(start);
+}
+
+zoomIn.addEventListener('click', () => updateZoom(zoom + .2));
+zoomOut.addEventListener('click', () => updateZoom(zoom - .2));
+new ResizeObserver(draw).observe(canvas);
+new MutationObserver(syncDrift).observe(intro, { attributes: true, attributeFilter: ['hidden'] });
+window.addEventListener('load', syncDrift, { once: true });
+document.addEventListener('visibilitychange', syncDrift);
+reducedMotion.addEventListener('change', syncDrift);
+
+fetch(new URL('./world.json', import.meta.url))
+  .then((response) => response.ok ? response.json() : null)
+  .then((data) => { world = data?.map(countryShape).sort((a, b) => a.rank - b.rank); draw(); })
+  .catch(() => draw());
+
+export function showRoute(selection, destinations, coverage, region, searched) {
+  trip = selection;
+  route = selection?.route ?? [];
+  places = destinations;
+  const visible = selection ? route.slice(1, -1) : coverage;
+  const positions = visible.map((code) => places[code]?.[3]).filter(Boolean);
+  workspace.classList.toggle('world-overview', !searched);
+  canvas.setAttribute('aria-label', selection
+    ? `Map of ${route.map((code) => places[code][0]).join(' to ')}. Lines show planned connections.`
+    : positions.length ? (searched ? `Map of ${region}. Select a trip to view its route.`
+      : `World map. ${region} highlighted. Search to zoom in.`) : 'World map. Choose a region to highlight.');
+  if (zoom !== 1) updateZoom(1);
+  const view = viewFor(positions);
+  const highlight = !searched && view !== overview ? region : null;
+  moveTo(searched ? view : overview, highlight);
+}

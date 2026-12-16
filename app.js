@@ -1,4 +1,4 @@
-import { showRoute } from './map.js';
+import { showRoute, transportIcons } from './map.js';
 
 const form = document.querySelector('#search');
 const prompt = document.querySelector('#prompt');
@@ -9,6 +9,7 @@ const applyButton = document.querySelector('#interpret');
 const submit = document.querySelector('#submit');
 const note = document.querySelector('#form-note');
 const scope = document.querySelector('#scope');
+const resultsTitle = document.querySelector('#results-title');
 const trips = document.querySelector('#trips');
 const filters = document.querySelector('#filters');
 const regionPicker = document.querySelector('#region-picker');
@@ -26,7 +27,11 @@ const sort = document.querySelector('#sort');
 const mapSummary = document.querySelector('#map-summary');
 const mapRoute = document.querySelector('#map-route');
 const mapTotal = document.querySelector('#map-total');
-const apiOrigin = document.querySelector('meta[name="trip-api-origin"]')?.content ?? '';
+const requestLabel = document.querySelector('#trip-request-label');
+const destinationPhotos = ['LIS', 'BCN', 'CDG'];
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const sampleApi = document.querySelector('meta[name="trip-data"]')?.content === 'sample'
+  ? import('./sample-api.js') : null;
 const input = (name) => form.elements.namedItem(name);
 const months = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date(2027, index, 1)));
@@ -52,6 +57,10 @@ let selected = null;
 let searchedRegion = null;
 let groups = [];
 let minimumDiscount;
+let preview = false;
+let thumbnailTimer;
+let verification;
+let lastSearch;
 
 for (const [index, month] of months.entries()) input('month').add(new Option(month, index + 1, index === 0, index === 0));
 const dropdowns = [input('month'), input('bag')].map(createDropdown);
@@ -161,7 +170,11 @@ function link(label, href) {
 }
 
 async function post(path, body) {
-  const response = await fetch(apiOrigin + path, {
+  if (sampleApi) {
+    const api = await sampleApi;
+    return path === '/api/interpret' ? api.interpret(body.prompt) : api.sampleSearch(body);
+  }
+  const response = await fetch(path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const data = await response.json();
@@ -170,16 +183,10 @@ async function post(path, body) {
 }
 
 async function getSettings() {
-  try {
-    const response = await fetch(apiOrigin + '/api/settings');
-    if (!response.ok) throw new Error('The trip planner server is unavailable.');
-    return await response.json();
-  } catch (error) {
-    if (!apiOrigin) throw error;
-    const fallback = await fetch(new URL('./settings.json', import.meta.url));
-    if (!fallback.ok) throw error;
-    return fallback.json();
-  }
+  if (sampleApi) return (await sampleApi).sampleSettings;
+  const response = await fetch('/api/settings');
+  if (!response.ok) throw new Error('The trip planner server is unavailable.');
+  return response.json();
 }
 
 function regionSelection() {
@@ -390,29 +397,86 @@ function itinerary(trip) {
     if (leg.price !== undefined) item.append(node('strong', money.format(leg.price)));
     legs.append(item);
   }
+  if (trip.status === 'sample') {
+    const items = [legs, node('p', 'Sample times and prices.', 'trip-summary')];
+    if (verification && trip.legs.length + 1 <= verification.perCheck && trip.legs.every(({ mode }) => mode === 'Flight')) {
+      const form = node('div', null, 'booking');
+      const button = node('button', 'Check current prices', 'primary');
+      const status = node('p', `Up to ${trip.legs.length + 1} fare requests · ${verification.perMonth} per month in private mode`, 'trip-summary');
+      status.setAttribute('role', 'status');
+      button.type = 'button';
+      button.addEventListener('click', async () => {
+        if (!window.confirm(`Check this itinerary using up to ${trip.legs.length + 1} SerpApi requests?`)) return;
+        const { route, legs } = trip;
+        form.replaceChildren(button, status);
+        button.disabled = true;
+        status.textContent = 'Checking the selected flight dates…';
+        try {
+          const { quote } = await post('/api/verify', { search: lastSearch, route, departures: legs.map(({ depart }) => depart) });
+          status.textContent = quote ? `Verified total ${money.format(quote.total)}` : 'No seller quote was verified for this itinerary.';
+          if (quote) form.append(booking(quote));
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+      form.append(button, status);
+      items.push(form);
+    }
+    return items;
+  }
   const evidence = node('p', `Recent average ${money.format(trip.deal.average)} across ${trip.deal.observations} observed days.`, 'trip-summary');
   return [legs, evidence, booking(trip)];
 }
 
-function arrow() {
+function icon(pathData) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('viewBox', '0 0 24 24');
   const path = document.createElementNS(svg.namespaceURI, 'path');
-  path.setAttribute('d', 'M4 12h15m-6-6 6 6-6 6');
+  path.setAttribute('d', pathData);
   svg.append(path);
   return svg;
 }
 
-function travelHours(trip) {
-  return Math.round(trip.legs.reduce((hours, leg) => hours + leg.hours, 0) * 10) / 10;
+function arrow() {
+  return icon('M4 12h15m-6-6 6 6-6 6');
 }
 
-function formatSummary(group, trip) {
+function travelMinutes(trip) {
+  return Math.round(trip.legs.reduce((hours, leg) => hours + leg.hours, 0) * 60);
+}
+
+function formatTravel(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return hours ? `${hours}h${remainder ? ` ${remainder}m` : ''}` : `${remainder}m`;
+}
+
+function transport(trip, includeText) {
+  const modes = [...new Set(trip.legs.map((leg) => leg.mode))];
+  const label = node('span', null, 'transport');
+  for (const mode of modes) label.append(icon(transportIcons[mode]));
+  label.append(node('span', modes.join(' + '), includeText ? 'transport-name' : 'sr-only'));
+  return label;
+}
+
+function updateTripCard(group, trip) {
   const last = trip.legs.at(-1);
   const depart = shortDate.format(new Date(trip.legs[0].depart.slice(0, 10)));
   const arrive = shortDate.format(new Date(last.arrive.slice(0, 10)));
-  group.summary.textContent = `${depart} – ${arrive} · ${trip.nights} nights · Round trip from Boston`;
+  group.summary.textContent = `${depart} – ${arrive} · ${trip.nights} nights`;
+  group.meta.replaceChildren(transport(trip, false), node('span', formatTravel(travelMinutes(trip))));
+  group.amount.textContent = money.format(trip.total);
+  group.cheapestBadge.hidden = results.length <= 1 || trip.total !== group.cheapest;
+  group.discount.textContent = trip.deal ? `${trip.deal.discount}% below average` : '';
+  const faster = group.options.filter((other) => travelMinutes(other) < travelMinutes(trip) && other.total > trip.total)
+    .sort((a, b) => travelMinutes(a) - travelMinutes(b) || a.total - b.total)[0];
+  group.tradeoff.hidden = !faster;
+  if (faster) {
+    group.tradeoff.textContent = `Save ${formatTravel(travelMinutes(trip) - travelMinutes(faster))} for ${money.format(faster.total - trip.total)} more`;
+  }
 }
 
 function selectTrip(trip) {
@@ -420,14 +484,18 @@ function selectTrip(trip) {
   for (const group of groups) {
     const match = group.options.includes(trip);
     group.card.classList.toggle('selected', match);
+    group.trigger.setAttribute('aria-pressed', match);
+    group.content.hidden = !match;
     for (const [option, radio] of group.radios) radio.checked = option === trip;
     if (match && group.current !== trip) {
       group.current = trip;
-      formatSummary(group, trip);
+      updateTripCard(group, trip);
       if (group.details.open) group.detailBody.replaceChildren(...itinerary(trip));
     }
   }
   mapSummary.hidden = !trip;
+  tripRequest.classList.toggle('refine-trip', Boolean(trip));
+  requestLabel.textContent = trip ? 'Describe a new trip' : 'Describe your trip';
   if (trip) {
     mapRoute.textContent = trip.route.map((code) => places[code][0]).join(' → ');
     mapTotal.textContent = money.format(trip.total);
@@ -439,20 +507,73 @@ function selectTrip(trip) {
   showRoute(trip, places, region, searched);
 }
 
-function renderGroup(options) {
+function destinationThumbnail(route) {
+  const button = node('button', null, 'trip-photo');
+  button.type = 'button';
+  const visual = node('span', null, 'trip-photo-image');
+  const caption = node('span', null, 'trip-photo-caption');
+  const next = icon('m9 5 7 7-7 7');
+  visual.setAttribute('aria-hidden', 'true');
+  caption.setAttribute('aria-hidden', 'true');
+  button.append(visual, caption, next);
+
+  let index = 0;
+  function showStop() {
+    const code = route[index];
+    const city = places[code][0];
+    visual.dataset.city = code;
+    visual.classList.toggle('has-photo', destinationPhotos.includes(code));
+    caption.textContent = city;
+    button.setAttribute('aria-label', `${city}, stop ${index + 1} of ${route.length}. Show next destination`);
+  }
+  function advance() {
+    index = (index + 1) % route.length;
+    showStop();
+    if (!reducedMotion.matches) visual.animate?.([{ opacity: .5 }, { opacity: 1 }], 240);
+  }
+  button.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+    clearInterval(thumbnailTimer);
+    thumbnailTimer = setInterval(() => {
+      if (reducedMotion.matches) clearInterval(thumbnailTimer);
+      else advance();
+    }, 1800);
+  });
+  button.addEventListener('pointerleave', () => clearInterval(thumbnailTimer));
+  button.addEventListener('click', () => {
+    clearInterval(thumbnailTimer);
+    advance();
+  });
+  showStop();
+  return button;
+}
+
+function renderGroup(options, cheapest) {
   const card = node('article', null, 'trip');
-  const title = node('h3', null, 'stops');
-  for (const [index, code] of options[0].route.slice(1, -1).entries()) {
+  const header = node('div', null, 'trip-card-header');
+  const trigger = node('button', null, 'trip-overview');
+  trigger.type = 'button';
+  const route = options[0].route.slice(1, -1);
+  const title = node('span', null, 'stops');
+  for (const [index, code] of route.entries()) {
     if (index) {
       const separator = arrow();
       separator.classList.add('stop-arrow');
       title.append(separator);
     }
-    const number = node('span', String(index + 1), 'stop-index');
-    number.setAttribute('aria-hidden', 'true');
-    title.append(number, node('span', places[code][0]));
+    title.append(node('span', places[code][0]));
   }
-  const summary = node('p', null, 'trip-summary');
+  const heading = node('span', null, 'trip-heading');
+  const summary = node('span', null, 'trip-summary');
+  const meta = node('span', null, 'trip-meta');
+  heading.append(title, summary, meta);
+  if (options[0].extended) heading.append(node('span', 'Includes a nearby stop', 'trip-summary'));
+  const overviewPrice = node('span', null, 'overview-price');
+  const cheapestBadge = node('small', 'Cheapest', 'cheapest-badge');
+  const amount = node('strong', null, 'price');
+  const discount = node('small', null, 'overview-discount');
+  overviewPrice.append(cheapestBadge, amount, discount);
+  trigger.append(heading, overviewPrice);
   const choices = node('div', null, 'choices');
   const radios = [];
   for (const trip of options) {
@@ -462,11 +583,11 @@ function renderGroup(options) {
     radio.name = 'trip';
     radio.addEventListener('change', () => selectTrip(trip));
     radios.push([trip, radio]);
-    const mode = [...new Set(trip.legs.map((leg) => leg.mode))].join(' + ');
     const copy = node('span', null, 'choice-copy');
-    copy.append(node('span', mode), node('small', `${travelHours(trip)} hr`));
+    copy.append(transport(trip, true), node('small', formatTravel(travelMinutes(trip))));
     const price = node('span', null, 'deal-price');
-    price.append(node('strong', money.format(trip.total), 'price'), node('small', `${trip.deal.discount}% below average`));
+    const priceLabel = trip.status === 'sample' ? 'Sample fare' : `${trip.deal.discount}% below average`;
+    price.append(node('strong', money.format(trip.total), 'price'), node('small', priceLabel));
     choice.append(radio, copy, price);
     choices.append(choice);
   }
@@ -475,30 +596,38 @@ function renderGroup(options) {
   toggle.append(arrow());
   const detailBody = node('div');
   details.append(toggle, detailBody);
-  const group = { card, summary, options, radios, details, detailBody, current: options[0] };
-  formatSummary(group, group.current);
+  const content = node('div', null, 'trip-content');
+  const tradeoff = node('p', null, 'trip-tradeoff');
+  if (options.length > 1) content.append(choices, tradeoff);
+  content.append(details);
+  const group = { card, trigger, content, summary, meta, amount, cheapestBadge, discount, cheapest,
+    tradeoff, options, radios, details, detailBody, current: options[0] };
+  updateTripCard(group, group.current);
+  trigger.addEventListener('click', () => selectTrip(group.current));
   details.addEventListener('toggle', () => {
     if (details.open) {
       if (!group.options.includes(selected)) selectTrip(group.current);
       detailBody.replaceChildren(...itinerary(group.current));
     }
   });
-  card.append(title, summary);
-  if (options[0].extended) card.append(node('p', 'Includes a nearby stop', 'trip-summary'));
-  card.append(choices, details);
+  header.append(destinationThumbnail(route), trigger);
+  card.append(header, content);
   return group;
 }
 
 function renderResults(preferred) {
+  clearInterval(thumbnailTimer);
   const byRoute = new Map();
   const ordered = results.slice().sort((a, b) =>
-    sort.value === 'time' ? travelHours(a) - travelHours(b) || a.total - b.total : a.total - b.total);
+    sort.value === 'time' ? travelMinutes(a) - travelMinutes(b) || a.total - b.total : a.total - b.total);
   for (const trip of ordered) {
     const key = trip.route.join('/');
     if (!byRoute.has(key)) byRoute.set(key, []);
     byRoute.get(key).push(trip);
   }
-  groups = [...byRoute.values()].map(renderGroup);
+  const cheapest = Math.min(...ordered.map((trip) => trip.total));
+  groups = [...byRoute.values()].map((options) => renderGroup(options, cheapest));
+  resultsTitle.textContent = ordered.length ? 'Here’s what’s out there.' : 'Standout deals';
   trips.replaceChildren(...groups.map(({ card }) => card));
   sort.disabled = !ordered.length;
   selectTrip(ordered.includes(preferred) ? preferred : ordered[0] ?? null);
@@ -519,8 +648,8 @@ function focusRegion() {
   }
   results = [];
   renderResults();
-  scope.textContent = `${minimumDiscount}%+ below the recent average`;
-  emptyResults('Search this region', 'Choose your dates and bags to check current prices.');
+  scope.textContent = preview ? 'Sample fares' : `${minimumDiscount}%+ below the recent average`;
+  emptyResults('Search this region', preview ? 'Search to preview sample itineraries.' : 'Choose your dates and bags to check current prices.');
 }
 
 async function search() {
@@ -550,21 +679,30 @@ async function search() {
     tripRequest.open = false;
     submittedRegion = regionSelection().label;
     searchedRegion = submittedRegion;
-    scope.textContent = 'Checking fare history and booking options…';
+    scope.textContent = preview ? 'Finding sample itineraries…' : 'Checking fare history and booking options…';
     if (!results.length) trips.replaceChildren();
     selectTrip(selected);
     const result = await post('/api/search', options);
     if (searchedRegion !== submittedRegion) return;
+    lastSearch = options;
+    results = result.trips;
+    renderResults();
+    const routes = `${groups.length} ${groups.length === 1 ? 'route' : 'routes'}`;
+    const optionsCount = `${results.length} ${results.length === 1 ? 'travel option' : 'travel options'}`;
+    const resultCount = results.length ? `${routes} · ${optionsCount}` : '';
+    if (result.reason === 'preview') {
+      scope.textContent = resultCount ? `${resultCount} · Sample fares` : 'Sample fares';
+      if (!results.length) emptyResults('No sample trips for these filters', 'Try Anywhere or a lower country count.');
+      return;
+    }
     const checked = result.window &&
       `${date.format(new Date(result.window.start))} – ${date.format(new Date(result.window.end))}`;
     const countryCoverage = counts.length > 1 && result.countryCountsChecked?.length
       ? ` · ${result.countryCountsChecked.join(' & ')} countries checked` : '';
-    scope.textContent = checked
-      ? `${minimumDiscount}%+ below average · ${checked}${countryCoverage}${result.incomplete ? ' · partial coverage' : ''}`
+    const coverage = checked
+      ? `${checked}${countryCoverage}${result.incomplete ? ' · partial coverage' : ''}`
       : `${minimumDiscount}%+ below the recent average`;
-    results = result.trips;
-    note.textContent = '';
-    renderResults();
+    scope.textContent = [resultCount, coverage].filter(Boolean).join(' · ');
     if (!result.trips.length) {
       const message = result.reason === 'live-unavailable' ? 'Connect live fares to check prices against recent history.'
         : result.aboveBudget ? 'Standout fares were found above your budget.'
@@ -740,13 +878,16 @@ try {
   fillRegions();
   refreshRegions();
   minimumDiscount = settings.minimumDealDiscount;
+  preview = settings.preview === true;
+  verification = settings.verification;
   const source = document.querySelector('#source');
-  source.textContent = settings.live ? 'Live fares' : 'Live fares unavailable';
+  source.textContent = sampleApi ? 'Sample fares' : preview ? 'Local preview' : settings.live ? 'Live fares' : 'Live fares unavailable';
   source.dataset.available = settings.live;
-  scope.textContent = `${minimumDiscount}%+ below the recent average`;
+  scope.textContent = preview ? 'Sample fares' : `${minimumDiscount}%+ below the recent average`;
   renderResults();
-  emptyResults(settings.live ? 'Search for standout deals' : 'No standout deals',
-    settings.live ? 'Choose your dates and bags to check current prices.' : 'Connect live fares to check prices against recent history.');
+  if (preview) emptyResults('Preview a sample trip', 'Search to see example prices, routes, and itinerary details.');
+  else emptyResults(settings.live ? 'Search for standout deals' : 'No standout deals',
+      settings.live ? 'Choose your dates and bags to check current prices.' : 'Connect live fares to check prices against recent history.');
   trips.setAttribute('aria-busy', 'false');
 } catch (error) {
   scope.textContent = 'Search unavailable';

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" type="module"></script>
   <script src="./launch.js" type="module"></script>
-  <meta name="trip-api-origin" content="https://so-where.poisedhinny32.chatgpt.site">
+  <meta name="trip-data" content="sample">
 </head>
 <body>
   <a class="skip" href="#planner">Skip to trip planner</a>
@@ -219,7 +219,7 @@
     <section class="workspace world-overview" aria-label="Trip comparison">
       <div class="results">
         <div class="results-head">
-          <h2>Standout deals</h2>
+          <h2 id="results-title">Standout deals</h2>
           <label class="sort-label"><span class="sr-only">Sort trips</span>
             <select id="sort"><option value="price">Lowest price</option><option value="time">Shortest travel time</option></select>
           </label>
@@ -239,7 +239,8 @@
           <details id="trip-request" class="trip-request">
             <summary>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0c1.6 8 4 10.4 12 12-8 1.6-10.4 4-12 12C10.4 16 8 13.6 0 12 8 10.4 10.4 8 12 0Z"/></svg>
-              Describe your trip
+              <span id="trip-request-label">Describe your trip</span>
+              <svg class="refine-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
             </summary>
             <form id="prompt-form" class="prompt-form" aria-label="Trip request">
               <label for="prompt" class="sr-only">Trip request</label>

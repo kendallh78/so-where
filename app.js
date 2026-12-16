@@ -2,12 +2,26 @@ import { showRoute } from './map.js';
 
 const form = document.querySelector('#search');
 const prompt = document.querySelector('#prompt');
+const tripRequest = document.querySelector('#trip-request');
+const promptForm = document.querySelector('#prompt-form');
+const promptNote = document.querySelector('#prompt-note');
 const applyButton = document.querySelector('#interpret');
 const submit = document.querySelector('#submit');
 const note = document.querySelector('#form-note');
 const scope = document.querySelector('#scope');
 const trips = document.querySelector('#trips');
 const filters = document.querySelector('#filters');
+const regionPicker = document.querySelector('#region-picker');
+const regionValue = document.querySelector('#region-value');
+const regionOptions = document.querySelector('#region-options');
+const regionLegend = document.querySelector('#region-legend');
+const anywhereButton = document.querySelector('#anywhere');
+const countryPicker = document.querySelector('#country-picker');
+const countrySlider = countryPicker.querySelector('.country-slider');
+const countryMin = document.querySelector('#country-min');
+const countryMax = document.querySelector('#country-max');
+const countryFlexible = document.querySelector('#country-flex');
+const countryValue = document.querySelector('#country-value');
 const sort = document.querySelector('#sort');
 const mapSummary = document.querySelector('#map-summary');
 const mapRoute = document.querySelector('#map-route');
@@ -20,8 +34,17 @@ const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', 
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const time = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const calendarTitle = document.querySelector('#calendar-month');
+const calendarDays = document.querySelector('#calendar-days');
+const calendarSelection = document.querySelector('#calendar-selection');
+const calendarMonthLabel = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const calendarDateLabel = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'UTC' });
+const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' }).format(new Date());
+let calendarMonth = new Date(today.slice(0, 7) + '-01');
 let places;
 let regions = {};
+let regionGroups = {};
+let regionConnections = [];
 let appliedPrompt = prompt.value;
 let promptFields = {};
 let results = [];
@@ -31,12 +54,102 @@ let groups = [];
 let minimumDiscount;
 
 for (const [index, month] of months.entries()) input('month').add(new Option(month, index + 1, index === 0, index === 0));
+const dropdowns = [input('month'), input('bag')].map(createDropdown);
+const toolbarPanels = [filters, regionPicker, countryPicker, ...dropdowns.map(({ picker }) => picker)];
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
   if (text) element.textContent = text;
   if (className) element.className = className;
   return element;
+}
+
+function createDropdown(select) {
+  const caption = select.labels[0];
+  const name = caption.textContent;
+  const picker = node('details', null, 'dropdown-picker');
+  const trigger = node('summary');
+  const value = node('span');
+  const menu = node('div', null, 'dropdown-menu');
+  menu.setAttribute('role', 'listbox');
+  menu.setAttribute('aria-label', name);
+  const options = Array.from(select.options, (option) => {
+    const button = node('button', option.label);
+    button.type = 'button';
+    button.value = option.value;
+    button.setAttribute('role', 'option');
+    return button;
+  });
+  function sync() {
+    value.textContent = select.selectedOptions[0].label;
+    trigger.setAttribute('aria-label', `${name}: ${value.textContent}`);
+    trigger.title = value.textContent;
+    for (const option of options) {
+      const selected = option.value === select.value;
+      option.setAttribute('aria-selected', selected);
+      option.tabIndex = selected ? 0 : -1;
+    }
+  }
+  function close() {
+    picker.open = false;
+    trigger.focus();
+  }
+  trigger.append(value);
+  menu.append(...options);
+  picker.append(trigger, menu);
+  select.after(picker);
+  select.closest('.search-field').classList.add('dropdown-field');
+  select.hidden = true;
+  sync();
+  select.addEventListener('change', sync);
+  caption.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (picker.open) close();
+    else picker.open = true;
+  });
+  picker.addEventListener('toggle', () => {
+    if (picker.open) options[select.selectedIndex].focus();
+  });
+  picker.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
+  });
+  menu.addEventListener('click', (event) => {
+    const option = event.target.closest('button');
+    if (!option) return;
+    if (select.value !== option.value) {
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    close();
+  });
+  picker.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && picker.open) {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (!picker.open) {
+      if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        picker.open = true;
+      }
+      return;
+    }
+    const current = Math.max(0, options.indexOf(document.activeElement));
+    const index = { ArrowDown: current + 1, ArrowUp: current - 1, Home: 0, End: options.length - 1 }[event.key];
+    if (typeof index === 'number') {
+      event.preventDefault();
+      options[Math.max(0, Math.min(index, options.length - 1))].focus();
+    } else if (event.key.length === 1 && /[a-z]/i.test(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      const key = event.key.toLowerCase();
+      const option = [...options.slice(current + 1), ...options].find((item) => item.textContent.toLowerCase().startsWith(key));
+      if (option) {
+        event.preventDefault();
+        option.focus();
+      }
+    }
+  });
+  return { picker, sync };
 }
 
 function link(label, href) {
@@ -69,37 +182,168 @@ async function getSettings() {
   }
 }
 
-function syncCountryLimit(preserveCount = false) {
-  const count = input('countries');
-  count.max = Math.min(5, regions[input('region').value]?.length ?? 5);
-  if (!preserveCount && Number(count.value) > Number(count.max)) count.value = count.max;
+function regionSelection() {
+  const names = [...regionOptions.querySelectorAll('input:checked')].map((box) => box.value);
+  const areas = [...new Set(names.flatMap((name) => regionGroups[name] ?? [name]))];
+  const codes = [...new Set(areas.flatMap((area) => regions[area] ?? []))];
+  const maxHours = Number(input('maxHours').value);
+  const canExtend = input('destinationFlex').value === 'nearby' && [...input('mode')].some((box) => box.checked && box.value === 'Flight');
+  const nearby = canExtend ? [...new Set(regionConnections.flatMap(([from, to, hours]) => {
+    if (codes.includes(from) === codes.includes(to) || hours > maxHours) return [];
+    const other = codes.includes(from) ? to : from;
+    return places[other][4] <= maxHours ? [other] : [];
+  }))] : [];
+  return { names, areas, codes, nearby, label: names.join(', ') || 'Anywhere' };
+}
+
+function refreshRegions() {
+  const { names, label } = regionSelection();
+  regionValue.textContent = names.length <= 1 ? label : `${names.length} regions`;
+  regionPicker.querySelector('summary').title = label;
+  anywhereButton.setAttribute('aria-pressed', !names.length);
+}
+
+function updateCountryCount() {
+  const flexible = countryFlexible.checked;
+  const min = countryMin.valueAsNumber;
+  const max = countryMax.valueAsNumber;
+  countryMax.hidden = !flexible;
+  countryMin.setAttribute('aria-label', flexible ? 'Minimum countries' : 'Exact country count');
+  input('countries').value = flexible ? `${min}-${max}` : String(min);
+  countryValue.textContent = flexible ? `${min}–${max}` : String(min);
+  countrySlider.style.setProperty('--from', flexible ? `${(min - 2) / 3 * 100}%` : '0%');
+  countrySlider.style.setProperty('--to', `${((flexible ? max : min) - 2) / 3 * 100}%`);
+}
+
+function setCountryCount(countries) {
+  const [min, max = min] = Array.isArray(countries) ? countries : [countries];
+  countryMin.value = min;
+  countryMax.value = max;
+  countryFlexible.checked = min !== max;
+  updateCountryCount();
+}
+
+function moveCountryHandle(handle, value) {
+  if (countryFlexible.checked) {
+    value = handle === countryMin ? Math.min(value, countryMax.valueAsNumber - 1) : Math.max(value, countryMin.valueAsNumber + 1);
+  }
+  handle.value = value;
+  updateCountryCount();
+}
+
+function regionCheckbox(name) {
+  const label = node('label');
+  const box = node('input');
+  box.type = 'checkbox';
+  box.name = 'selectedRegions';
+  box.value = name;
+  label.append(box, name);
+  return label;
+}
+
+function fillRegions() {
+  for (const [name, subregions] of Object.entries({ ...regionGroups, 'Middle East': ['Middle East'] })) {
+    const row = node('div', null, 'region-choice');
+    row.append(regionCheckbox(name));
+    const children = subregions.filter((area) => area !== name && area !== 'Middle East');
+    if (children.length) {
+      const expand = node('details');
+      const label = node('summary');
+      label.setAttribute('aria-label', `Expand ${name} subregions`);
+      const icon = arrow();
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.querySelector('path').setAttribute('d', 'm6 9 6 6 6-6');
+      label.append(icon);
+      const childList = node('div', null, 'region-subregions');
+      childList.append(...children.map(regionCheckbox));
+      expand.append(label, childList);
+      row.append(expand);
+    }
+    regionOptions.append(row);
+  }
+}
+
+function selectRegions(names) {
+  for (const box of regionOptions.querySelectorAll('input')) {
+    box.checked = names.includes(box.value);
+    if (box.checked && box.closest('.region-subregions')) box.closest('details').open = true;
+  }
 }
 
 function showRequestDetails() {
-  const { included, returnBy, year } = promptFields;
+  const { included, requiredRegions, returnBy, year } = promptFields;
   const includes = document.querySelector('#includes');
   const settings = (included ?? []).map((code) => places[code][0]);
   if (returnBy) settings.push(`Return by ${months[returnBy.month - 1]} ${returnBy.day}`);
+  if (requiredRegions?.length) settings.push(`Visit each: ${requiredRegions.join(', ')}`);
   if (year) settings.push(String(year));
   includes.textContent = settings.length ? `From your request · ${settings.join(' · ')}` : '';
   includes.hidden = !settings.length;
 }
 
 async function applyPrompt() {
-  const interpreted = await post('/api/interpret', { prompt: prompt.value });
-  const { included, returnBy, year, modes, overnight, ...fields } = interpreted;
-  const previousRegion = input('region').value;
-  promptFields = { included, returnBy, year };
+  const request = prompt.value;
+  const interpreted = await post('/api/interpret', { prompt: request.replace(/\s+/g, ' ').trim() });
+  const { included, requiredRegions, returnBy, year, modes, overnight, monthsAhead, region, selectedRegions, countries, ...fields } = interpreted;
+  const previousRegion = regionSelection().label;
+  promptFields = { included, requiredRegions, returnBy, year };
+  if (selectedRegions || region) selectRegions(selectedRegions ?? [region]);
   for (const [name, value] of Object.entries(fields)) input(name).value = value;
-  syncCountryLimit(Object.hasOwn(fields, 'countries'));
-  if (input('region').value !== previousRegion) focusRegion();
+  if (countries) setCountryCount(countries);
+  if (monthsAhead) input('month').value = `next-${monthsAhead}`;
+  for (const dropdown of dropdowns) dropdown.sync();
   if (modes) {
     for (const box of input('mode')) box.checked = modes.includes(box.value);
   }
   if (overnight !== undefined) input('overnight').checked = overnight;
+  refreshRegions();
+  if (regionSelection().label !== previousRegion) focusRegion();
   if (returnBy) input('returnBy').value = '';
   showRequestDetails();
-  appliedPrompt = prompt.value;
+  if (filters.open) renderCalendar();
+  appliedPrompt = request;
+}
+
+function renderCalendar(focusDate) {
+  const selectedDate = input('returnBy').value;
+  const { returnBy } = promptFields;
+  const year = calendarMonth.getUTCFullYear();
+  const month = calendarMonth.getUTCMonth();
+  const monthStart = calendarMonth.toISOString().slice(0, 7);
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  calendarTitle.textContent = calendarMonthLabel.format(calendarMonth);
+  filters.querySelector('[data-month="-1"]').disabled = monthStart <= today.slice(0, 7);
+  calendarSelection.textContent = selectedDate ? date.format(new Date(selectedDate)) :
+    returnBy ? `From your request: ${months[returnBy.month - 1]} ${returnBy.day}` : '';
+  const firstAvailable = monthStart === today.slice(0, 7) ? today : `${monthStart}-01`;
+  const tabbableDate = focusDate ?? (selectedDate.startsWith(monthStart) && selectedDate >= today ? selectedDate : firstAvailable);
+  const days = Array.from({ length: calendarMonth.getUTCDay() }, () => node('span'));
+  for (let number = 1; number <= daysInMonth; number++) {
+    const iso = `${monthStart}-${String(number).padStart(2, '0')}`;
+    const button = node('button', String(number));
+    button.type = 'button';
+    button.dataset.date = iso;
+    button.disabled = iso < today;
+    button.tabIndex = iso === tabbableDate ? 0 : -1;
+    button.setAttribute('aria-label', calendarDateLabel.format(new Date(iso)));
+    button.setAttribute('aria-pressed', iso === selectedDate);
+    if (iso === today) button.setAttribute('aria-current', 'date');
+    days.push(button);
+  }
+  calendarDays.replaceChildren(...days);
+  if (focusDate) calendarDays.querySelector(`[data-date="${focusDate}"]`)?.focus();
+}
+
+function setReturnDate(value) {
+  input('returnBy').value = value;
+  delete promptFields.returnBy;
+  showRequestDetails();
+  renderCalendar(value || undefined);
+}
+
+function closeFilters() {
+  filters.open = false;
+  filters.querySelector('summary').focus();
 }
 
 function booking(trip) {
@@ -188,8 +432,11 @@ function selectTrip(trip) {
     mapRoute.textContent = trip.route.map((code) => places[code][0]).join(' → ');
     mapTotal.textContent = money.format(trip.total);
   }
-  const region = input('region').value;
-  showRoute(trip, places, regions[region] ?? [], region, searchedRegion === region);
+  const region = regionSelection();
+  const searched = searchedRegion === region.label;
+  regionLegend.hidden = searched || !region.areas.length;
+  regionLegend.lastElementChild.hidden = !region.nearby.length;
+  showRoute(trip, places, region, searched);
 }
 
 function renderGroup(options) {
@@ -236,7 +483,9 @@ function renderGroup(options) {
       detailBody.replaceChildren(...itinerary(group.current));
     }
   });
-  card.append(title, summary, choices, details);
+  card.append(title, summary);
+  if (options[0].extended) card.append(node('p', 'Includes a nearby stop', 'trip-summary'));
+  card.append(choices, details);
   return group;
 }
 
@@ -278,23 +527,28 @@ async function search() {
   submit.disabled = true;
   applyButton.disabled = true;
   note.textContent = '';
-  filters.open = false;
+  for (const panel of toolbarPanels) panel.open = false;
   trips.setAttribute('aria-busy', 'true');
   let submittedRegion;
   try {
     if (prompt.value !== appliedPrompt) await applyPrompt();
     const fields = new FormData(form);
+    const departure = fields.get('month');
+    const rolling = departure.startsWith('next-');
+    const counts = fields.get('countries').split('-').map(Number);
     const options = {
       ...promptFields,
-      region: fields.get('region'), month: Number(fields.get('month')),
+      selectedRegions: fields.getAll('selectedRegions'), nearby: fields.get('destinationFlex') === 'nearby',
+      ...(rolling ? { monthsAhead: Number(departure.slice(5)) } : { month: Number(departure) }),
       duration: Number(fields.get('duration')), flex: Number(fields.get('flex')),
-      countries: Number(fields.get('countries')), minStay: Number(fields.get('minStay')),
+      countries: counts.length === 1 ? counts[0] : counts, minStay: Number(fields.get('minStay')),
       maxHours: Number(fields.get('maxHours')), modes: fields.getAll('mode'),
       overnight: fields.has('overnight'), bag: fields.get('bag'),
       returnBy: fields.get('returnBy') || promptFields.returnBy,
       budget: fields.get('budget') ? Number(fields.get('budget')) : null,
     };
-    submittedRegion = options.region;
+    tripRequest.open = false;
+    submittedRegion = regionSelection().label;
     searchedRegion = submittedRegion;
     scope.textContent = 'Checking fare history and booking options…';
     if (!results.length) trips.replaceChildren();
@@ -303,8 +557,10 @@ async function search() {
     if (searchedRegion !== submittedRegion) return;
     const checked = result.window &&
       `${date.format(new Date(result.window.start))} – ${date.format(new Date(result.window.end))}`;
+    const countryCoverage = counts.length > 1 && result.countryCountsChecked?.length
+      ? ` · ${result.countryCountsChecked.join(' & ')} countries checked` : '';
     scope.textContent = checked
-      ? `${minimumDiscount}%+ below average · ${checked}${result.incomplete ? ' · partial coverage' : ''}`
+      ? `${minimumDiscount}%+ below average · ${checked}${countryCoverage}${result.incomplete ? ' · partial coverage' : ''}`
       : `${minimumDiscount}%+ below the recent average`;
     results = result.trips;
     note.textContent = '';
@@ -332,18 +588,26 @@ async function search() {
   }
 }
 
-applyButton.addEventListener('click', async () => {
+promptForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (applyButton.disabled) return;
   applyButton.disabled = true;
   submit.disabled = true;
   try {
     await applyPrompt();
-    note.textContent = 'Search settings updated.';
+    promptNote.textContent = 'Search settings updated.';
   } catch (error) {
-    note.textContent = error.message;
+    promptNote.textContent = error.message;
   } finally {
     applyButton.disabled = false;
     submit.disabled = false;
   }
+});
+prompt.addEventListener('input', () => { promptNote.textContent = ''; });
+tripRequest.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !tripRequest.open) return;
+  tripRequest.open = false;
+  tripRequest.querySelector('summary').focus();
 });
 
 form.addEventListener('submit', (event) => {
@@ -351,22 +615,117 @@ form.addEventListener('submit', (event) => {
   search();
 });
 sort.addEventListener('change', () => renderResults(selected));
-input('region').addEventListener('change', () => {
-  syncCountryLimit();
-  const allowed = regions[input('region').value];
-  if (allowed && promptFields.included) {
-    promptFields.included = promptFields.included.filter((code) => allowed.includes(code));
-    showRequestDetails();
+input('month').addEventListener('change', () => {
+  delete promptFields.year;
+  showRequestDetails();
+});
+function regionChanged() {
+  delete promptFields.requiredRegions;
+  const { codes, nearby } = regionSelection();
+  if (codes.length && promptFields.included) {
+    promptFields.included = promptFields.included.filter((code) => codes.includes(code) || nearby.includes(code));
   }
+  showRequestDetails();
+  refreshRegions();
+  focusRegion();
+}
+regionOptions.addEventListener('change', (event) => {
+  const selectedName = event.target.value;
+  if (event.target.checked) {
+    for (const box of regionOptions.querySelectorAll('input:checked')) {
+      if (regionGroups[box.value]?.some((name) => box.value !== selectedName && name === selectedName) ||
+        regionGroups[selectedName]?.some((name) => name !== selectedName && name === box.value)) box.checked = false;
+    }
+  }
+  regionChanged();
+});
+anywhereButton.addEventListener('click', () => { selectRegions([]); regionChanged(); });
+for (const [picker, done] of [[regionPicker, '#region-done'], [countryPicker, '#country-done']]) {
+  const close = () => {
+    picker.open = false;
+    picker.querySelector('summary').focus();
+  };
+  document.querySelector(done).addEventListener('click', close);
+  picker.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && picker.open) close();
+  });
+}
+countrySlider.addEventListener('input', ({ target }) => moveCountryHandle(target, target.valueAsNumber));
+countrySlider.addEventListener('click', (event) => {
+  if (event.target !== countrySlider) return;
+  const { left, width } = countrySlider.getBoundingClientRect();
+  const value = Math.min(5, Math.max(2, 2 + Math.round(3 * (event.clientX - left - 12) / (width - 24))));
+  const closerToMax = Math.abs(value - countryMax.valueAsNumber) < Math.abs(value - countryMin.valueAsNumber);
+  moveCountryHandle(countryFlexible.checked && closerToMax ? countryMax : countryMin, value);
+});
+countryFlexible.addEventListener('change', () => {
+  if (countryFlexible.checked) {
+    const min = Math.min(countryMin.valueAsNumber, 4);
+    countryMin.value = min;
+    countryMax.value = Math.max(countryMax.valueAsNumber, min + 1);
+  }
+  updateCountryCount();
+});
+updateCountryCount();
+document.addEventListener('pointerdown', (event) => {
+  for (const panel of toolbarPanels) {
+    const field = panel.closest('.dropdown-field') ?? panel;
+    if (panel.open && !field.contains(event.target)) panel.open = false;
+  }
+});
+filters.addEventListener('change', ({ target }) => {
+  if (!['destinationFlex', 'maxHours', 'mode'].includes(target.name)) return;
+  refreshRegions();
   focusRegion();
 });
-document.addEventListener('pointerdown', (event) => {
-  if (filters.open && !filters.contains(event.target)) filters.open = false;
+filters.addEventListener('toggle', () => {
+  if (!filters.open) return;
+  calendarMonth = new Date((input('returnBy').value || today).slice(0, 7) + '-01');
+  renderCalendar();
+});
+filters.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const { month, step, date: day, filterAction } = button.dataset;
+  if (month) {
+    calendarMonth.setUTCMonth(calendarMonth.getUTCMonth() + Number(month));
+    renderCalendar();
+  }
+  if (day) setReturnDate(day);
+  if (step) {
+    const field = button.parentElement.querySelector('input');
+    if (step === '1') field.stepUp();
+    else field.stepDown();
+  }
+  if (filterAction === 'clear') setReturnDate('');
+  if (filterAction === 'reset') {
+    for (const field of filters.querySelectorAll('input')) {
+      if (['checkbox', 'radio'].includes(field.type)) field.checked = field.defaultChecked;
+      else field.value = field.defaultValue;
+    }
+    calendarMonth = new Date(today.slice(0, 7) + '-01');
+    setReturnDate('');
+    refreshRegions();
+    focusRegion();
+  }
+  if (filterAction === 'close' || (filterAction === 'apply' &&
+    [...filters.querySelectorAll('input[type="number"]')].every((field) => field.reportValidity()))) {
+    closeFilters();
+  }
+});
+calendarDays.addEventListener('keydown', (event) => {
+  const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+  const day = event.target.dataset.date;
+  const offset = offsets[event.key];
+  if (!day || !offset) return;
+  event.preventDefault();
+  const targetDate = new Date(Date.parse(day) + offset * 86_400_000).toISOString().slice(0, 10);
+  if (targetDate < today) return;
+  calendarMonth = new Date(targetDate.slice(0, 7) + '-01');
+  renderCalendar(targetDate);
 });
 filters.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return;
-  filters.open = false;
-  filters.querySelector('summary').focus();
+  if (event.key === 'Escape' && filters.open) closeFilters();
 });
 form.addEventListener('invalid', (event) => {
   if (filters.contains(event.target)) filters.open = true;
@@ -376,17 +735,10 @@ try {
   const settings = await getSettings();
   places = settings.places;
   regions = settings.regions;
-  const regionPicker = input('region');
-  const initialRegion = regionPicker.value;
-  regionPicker.replaceChildren(new Option('Anywhere', 'Anywhere'));
-  for (const [label, names] of Object.entries(settings.regionGroups)) {
-    const group = node('optgroup');
-    group.label = label;
-    for (const name of names) group.append(new Option(name, name));
-    regionPicker.append(group);
-  }
-  regionPicker.value = initialRegion;
-  syncCountryLimit();
+  regionGroups = settings.regionGroups;
+  regionConnections = settings.regionConnections ?? [];
+  fillRegions();
+  refreshRegions();
   minimumDiscount = settings.minimumDealDiscount;
   const source = document.querySelector('#source');
   source.textContent = settings.live ? 'Live fares' : 'Live fares unavailable';

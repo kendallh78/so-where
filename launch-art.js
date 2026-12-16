@@ -63,6 +63,14 @@ export const overviewRegions = {
   ],
 };
 
+// Approximate gateway centers in the same illustration, for nearby candidate dots.
+export const overviewGateways = {
+  LIS: [892, 345], BCN: [973, 336], CDG: [970, 285], FCO: [1040, 350],
+  CMN: [859, 392], IST: [1118, 350], CAI: [1082, 431],
+  MEX: [259, 410], GUA: [288, 459], HND: [1802, 385], ICN: [1733, 366],
+  SGN: [1630, 502], HKT: [1596, 522], SYD: [1879, 741],
+};
+
 export function overviewFrame(width, height) {
   const x = width / 2;
   const y = height * .48;

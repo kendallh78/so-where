@@ -1,4 +1,4 @@
-import { countryLoops, evaluateDeal, plan, shift, today, utcTime } from './planner.mjs';
+import { countryLoops, evaluateDeal, matchesDestinationNights, places, plan, shift, today, utcTime } from './planner.mjs';
 
 export async function quoteTrip(draft, request, search, now = today()) {
   const parameters = {
@@ -45,6 +45,7 @@ export async function quoteTrip(draft, request, search, now = today()) {
     token = last ? selected.booking_token : selected.departure_token;
   }
 
+  if (!matchesDestinationNights(legs, request.selectedAreas)) return null;
   const data = await search({ ...parameters, booking_token: token });
   const returned = data.selected_flights?.flatMap((leg) => leg.flights ?? []).map((flight) => flight.flight_number);
   if (returned?.length && flightNumbers.every(Boolean) && returned.every(Boolean) &&
@@ -66,7 +67,7 @@ export async function quoteTrip(draft, request, search, now = today()) {
     if (url.origin !== 'https://www.google.com' || url.pathname !== '/travel/clk/f') continue;
     const fields = Object.fromEntries(new URLSearchParams(booking.post_data ?? ''));
     return {
-      route: draft.route, legs, currency: 'USD', status: 'quoted', total: seller.price,
+      route: draft.route, legs, currency: 'USD', status: 'quoted', total: seller.price, extended: draft.extended,
       nights: (Date.parse(legs.at(-1).arrive.slice(0, 10)) - Date.parse(legs[0].depart.slice(0, 10))) / 86_400_000,
       seller: seller.book_with ?? 'Google Flights seller', booking: { url: url.href, fields },
       baggage, bag, separateTickets: seller.separateTickets, checkedAt: new Date().toISOString(),
@@ -76,21 +77,39 @@ export async function quoteTrip(draft, request, search, now = today()) {
   return null;
 }
 
+function routeDistance(route) {
+  const radians = Math.PI / 180;
+  return route.slice(1).reduce((total, to, index) => {
+    const [lon1, lat1] = places[route[index]][3];
+    const [lon2, lat2] = places[to][3];
+    const arc = Math.sin((lat2 - lat1) * radians / 2) ** 2 +
+      Math.cos(lat1 * radians) * Math.cos(lat2 * radians) * Math.sin((lon2 - lon1) * radians / 2) ** 2;
+    return total + 2 * Math.asin(Math.min(1, Math.sqrt(arc)));
+  }, 0);
+}
+
 export async function liveTrips(request, search, now = today()) {
   const start = [request.start, shift(now, 1)].sort().at(-1);
-  const end = [request.end, shift(start, 27), request.deadline ?? request.end].sort()[0];
+  const end = [request.end, request.deadline ?? request.end,
+    request.monthsAhead ? request.end : shift(start, 27)].sort()[0];
   const scoped = { ...request, start, end, modes: ['Flight'] };
-  const options = [...countryLoops(scoped, true)].sort((a, b) => a.hours - b.hours);
-  const first = options[0];
-  if (!first || start > end) return { trips: [], window: null, routesChecked: 0, incomplete: false };
-  const second = options.find(({ route }) => route[1] !== first.route[1] && route.some((stop) => !first.route.includes(stop)))
-    ?? options.find(({ route }) => route[1] !== first.route[1]) ?? options[1];
+  const options = [...countryLoops(scoped, true)].map((route) => ({ ...route, distance: routeDistance(route.route) }))
+    .sort((a, b) => a.hours - b.hours || a.distance - b.distance);
+  const first = options.find(({ extended, crossRegion }) => !extended && !crossRegion)
+    ?? options.find(({ extended }) => !extended) ?? options[0];
+  if (!first || start > end) return { trips: [], window: null, routesChecked: 0, countryCountsChecked: [], incomplete: false };
+  const differentCounts = options.filter(({ route }) => route.length !== first.route.length);
+  const alternatives = differentCounts.length ? differentCounts : options;
+  const second = alternatives.find((route) => route !== first && !route.extended && route.crossRegion && !first.crossRegion)
+    ?? alternatives.find(({ extended }) => extended && !first.extended)
+    ?? alternatives.find(({ route }) => route[1] !== first.route[1] && route.some((stop) => !first.route.includes(stop)))
+    ?? alternatives.find(({ route }) => route[1] !== first.route[1]) ?? alternatives.find((route) => route !== first);
   const routes = second ? [first, second] : [first];
   const pairs = new Set(routes.flatMap(({ route }) => route.slice(1).map((to, i) => `${route[i]}-${to}`)));
   const calendars = new Map();
   const lastLeg = [shift(end, request.duration + request.flex + 2), request.deadline ?? '9999-12-31'].sort()[0];
 
-  // shortcut: two route orders and four departure weeks keep an interactive check within the free quota.
+  // shortcut: two route orders limit provider calls even when their calendars span several months.
   const calendarResults = await Promise.allSettled([...pairs].map(async (pair) => {
     const [from, to] = pair.split('-');
     const data = await search({
@@ -112,6 +131,7 @@ export async function liveTrips(request, search, now = today()) {
     trips: quotes.flatMap((result) => result.status === 'fulfilled' && result.value ? [result.value] : [])
       .sort((a, b) => a.total - b.total),
     window: { start, end }, routesChecked: routes.length,
+    countryCountsChecked: [...new Set(routes.map(({ route }) => route.length - 2))].sort((a, b) => a - b),
     incomplete: [...calendarResults, ...quotes].some(({ status }) => status === 'rejected'),
   };
 }

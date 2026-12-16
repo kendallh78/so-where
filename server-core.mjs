@@ -1,4 +1,4 @@
-import { criteria, interpret, minimumDealDiscount, places, qualifyingDeals, regionGroups, regions } from './planner.mjs';
+import { criteria, interpret, minimumDealDiscount, places, qualifyingDeals, regionConnections, regionGroups, regions } from './planner.mjs';
 import { liveTrips, serpSearch } from './serpapi.mjs';
 
 export const siteFiles = {
@@ -31,7 +31,7 @@ export function createTripApi() {
   let pricing = false;
   return async function handle(method, route, key, input) {
     if (method === 'GET' && route === '/api/settings') {
-      return json(200, { places, regions, regionGroups, live: Boolean(key), minimumDealDiscount });
+      return json(200, { places, regions, regionGroups, regionConnections, live: Boolean(key), minimumDealDiscount });
     }
     if (method !== 'POST' || !['/api/interpret', '/api/search'].includes(route)) {
       return json(404, { error: 'Page unavailable.' });
@@ -53,10 +53,10 @@ export function createTripApi() {
     if (pricing) return json(429, { error: 'A live price check is already in progress.' });
     pricing = true;
     try {
-      const { trips, window, routesChecked, incomplete } = await liveTrips(options, (parameters) => serpSearch(key, parameters));
+      const { trips, window, routesChecked, countryCountsChecked, incomplete } = await liveTrips(options, (parameters) => serpSearch(key, parameters));
       const deals = qualifyingDeals(trips, options.budget);
       const aboveBudget = !deals.length && options.budget !== null && qualifyingDeals(trips, null).length > 0;
-      return json(200, { options, trips: deals, aboveBudget, window, routesChecked, incomplete });
+      return json(200, { options, trips: deals, aboveBudget, window, routesChecked, countryCountsChecked, incomplete });
     } catch {
       return json(502, { error: 'The fare provider could not finish this check. Try again in a moment.' });
     } finally {

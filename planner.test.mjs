@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countryLoops, criteria, evaluateDeal, interpret, places, plan, qualifyingDeals, regionGroups, regions, shift, utcTime } from './planner.mjs';
+import { countryLoops, criteria, evaluateDeal, interpret, matchesDestinationNights, places, plan, qualifyingDeals, regionGroups, regions, shift, utcTime } from './planner.mjs';
 import { liveTrips, quoteTrip } from './serpapi.mjs';
 
 const now = '2026-12-14';
@@ -35,6 +35,29 @@ test('country count, modes, local arrival and deadlines affect complete loops', 
   assert.ok(flights.every((trip) => trip.legs.every((leg) => leg.mode === 'Flight')));
   const longer = plan({ ...request, countries: 5, duration: 19 });
   assert.equal(longer[0].legs.length, 6);
+});
+
+test('rolling departure windows reach the fare calendar across year and month boundaries', async () => {
+  const reference = '2026-11-30';
+  for (const [phrase, monthsAhead, end] of [
+    ['next three months', 3, '2027-02-28'],
+    ['next 6 months', 6, '2027-05-30'],
+  ]) {
+    const options = interpret(`Two weeks in Europe in the ${phrase}`);
+    assert.equal(options.monthsAhead, monthsAhead);
+    const request = criteria(options, reference);
+    assert.equal(request.start, reference);
+    assert.equal(request.end, end);
+    const calls = [];
+    const result = await liveTrips(request, (params) => {
+      calls.push(params);
+      return { prices: [] };
+    }, reference);
+    assert.deepEqual(result.window, { start: '2026-12-01', end });
+    assert.ok(calls.length > 0 && calls.length <= 8);
+    assert.ok(calls.every((params) => params.engine === 'google_flights_calendar' && params.date_range_end > end));
+  }
+  assert.throws(() => criteria({ monthsAhead: 4 }, reference), /departure window/);
 });
 
 test('the season and overnight control remove unsuitable crossings', () => {
@@ -178,7 +201,7 @@ test('regional prompts seed live searches without creating sample fares', async 
     ['Central America', 'Central America'],
     ['Top of South America', 'South America'],
     ['Australia and New Zealand', 'Australia & New Zealand'],
-    ['Oceania', 'Pacific Islands'],
+    ['Oceania', 'Oceania'],
     ['Japan and South Korea', 'East Asia'],
     ['Sub-Saharan Africa', 'Sub-Saharan Africa'],
   ]) {
@@ -193,8 +216,105 @@ test('regional prompts seed live searches without creating sample fares', async 
     }, now);
     assert.equal(result.routesChecked, 2);
     assert.deepEqual(result.trips, []);
-    const airfields = ['BOS', ...regions[region]];
+    const airfields = ['BOS', ...request.selectedAreas.flatMap((area) => regions[area])];
     assert.ok(calls.length && calls.every((call) => call.engine === 'google_flights_calendar' &&
       airfields.includes(call.departure_id) && airfields.includes(call.arrival_id)));
+  }
+});
+
+test('flexible regional loops use supported links and explicit selections use their union', () => {
+  const corridor = (options) => [...countryLoops(criteria(options, now), true)]
+    .find(({ route }) => ['LIS', 'BCN', 'CMN'].every((code) => route.includes(code)));
+  const europe = { selectedRegions: ['Europe'], countries: 3 };
+  assert.equal(corridor({ ...europe, nearby: false }), undefined);
+  assert.equal(corridor(europe)?.extended, true);
+  assert.equal(corridor({ ...europe, selectedRegions: [] })?.extended, true);
+  assert.equal(corridor({ ...europe, selectedRegions: ['Europe', 'North Africa'], nearby: false })?.extended, false);
+  assert.equal(corridor({ ...europe, modes: ['Train', 'Bus'] }), undefined);
+  const request = criteria(interpret('Visit both Europe and North Africa in January'), now);
+  assert.deepEqual(new Set(request.requiredRegions), new Set(['Europe', 'North Africa']));
+  const routes = [...countryLoops(request, true)];
+  assert.ok(routes.length && routes.every(({ route }) =>
+    route.some((code) => regions.Europe.includes(code)) && route.some((code) => regions['North Africa'].includes(code))));
+  const asia = interpret('East Asia or Southeast Asia');
+  assert.deepEqual(new Set(asia.selectedRegions), new Set(['East Asia', 'Southeast Asia']));
+  assert.equal(interpret('Asia').region, 'Asia');
+  assert.throws(() => criteria({ selectedRegions: ['Unknown'] }, now), /supported regions/);
+});
+
+test('a nearby stop must leave a majority of destination nights in the selection', () => {
+  const legs = [
+    { from: 'BOS', arrive: '2027-01-02 09:00' },
+    { from: 'LIS', depart: '2027-01-09 09:00', arrive: '2027-01-09 12:00' },
+    { from: 'CMN', depart: '2027-01-15 10:00' },
+  ];
+  assert.equal(matchesDestinationNights(legs, ['Europe']), true);
+  legs[2].depart = '2027-01-16 10:00';
+  assert.equal(matchesDestinationNights(legs, ['Europe']), false);
+  assert.equal(matchesDestinationNights(legs, ['Europe', 'North Africa']), true);
+});
+
+test('country ranges compare different counts without expanding the route shortlist', async () => {
+  assert.deepEqual(interpret('Two weeks in Europe, 2–4 countries').countries, [2, 4]);
+  assert.deepEqual(interpret('At least three countries').countries, [3, 5]);
+  assert.deepEqual(interpret('Up to four countries').countries, [2, 4]);
+  assert.equal(interpret('Exactly three countries').countries, 3);
+  assert.throws(() => criteria({ countries: [4, 2] }, now), /Maximum countries/);
+  const twoOnly = criteria({ region: 'North America', countries: [2, 5] }, now);
+  assert.equal(twoOnly.countries, 2);
+  assert.equal(twoOnly.countryMax, undefined);
+  const request = criteria({ region: 'Europe', month: 1, countries: [2, 4] }, now);
+  const loops = [...countryLoops(request, true)];
+  assert.deepEqual([...new Set(loops.map(({ route }) => route.length - 2))].sort(), [2, 3, 4]);
+  assert.deepEqual([...new Set([...countryLoops({ ...request, duration: 4, flex: 0 }, true)]
+    .map(({ route }) => route.length - 2))], [2]);
+  const calls = [];
+  const result = await liveTrips(request, (parameters) => {
+    calls.push(parameters);
+    return { prices: [] };
+  }, now);
+  assert.equal(result.routesChecked, 2);
+  assert.equal(result.countryCountsChecked.length, 2);
+  assert.ok(result.countryCountsChecked.every((count) => count >= 2 && count <= 4));
+  assert.ok(calls.length > 0 && calls.length <= 8);
+});
+
+test('flexible search can find a qualifying fare missed by strict search within the same call cap', async () => {
+  const history = Array.from({ length: 7 }, (_, i) => [Date.parse(shift(now, -i - 1)) / 1000, 1000]);
+  const request = { selectedRegions: ['Europe'], month: 1, countries: 3 };
+  for (const nearby of [false, true]) {
+    const calls = [];
+    const result = await liveTrips(criteria({ ...request, nearby }, now), (parameters) => {
+      calls.push(parameters);
+      if (parameters.engine === 'google_flights_calendar') {
+        const prices = [];
+        for (let date = parameters.date_range_start; date <= parameters.date_range_end; date = shift(date, 1)) {
+          prices.push({ outbound_date: date, price: 100 });
+        }
+        return { prices };
+      }
+      const legs = JSON.parse(parameters.multi_city_json);
+      const crosses = legs.some(({ arrival_id }) => ['CMN', 'IST'].includes(arrival_id));
+      if (parameters.booking_token) return { booking_options: [{ together: {
+        price: crosses ? 590 : 980, booking_request: { url: 'https://www.google.com/travel/clk/f' },
+      } }] };
+      const index = Number(parameters.departure_token ?? 0);
+      const { departure_id, arrival_id, date } = legs[index];
+      return {
+        price_insights: { price_history: history },
+        best_flights: [{
+          total_duration: 540, departure_token: String(index + 1), booking_token: 'booking',
+          flights: [{
+            departure_airport: { id: departure_id, time: `${date} 06:00` },
+            arrival_airport: { id: arrival_id, time: `${date} 15:00` },
+          }],
+        }],
+      };
+    }, now);
+    assert.equal(result.routesChecked, 2);
+    assert.ok(calls.length <= 18);
+    const deals = qualifyingDeals(result.trips, null);
+    assert.equal(deals.length, Number(nearby));
+    if (nearby) assert.equal(deals[0].extended, true);
   }
 });

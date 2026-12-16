@@ -77,6 +77,26 @@ export const regions = {
   'Pacific Islands': ['NAN', 'APW', 'VLI'],
 };
 
+// Approximate block hours for published routes. Calendars and booking quotes verify each date.
+export const regionConnections = [
+  ['LIS', 'CMN', 2], ['BCN', 'CMN', 2.5], ['CDG', 'CMN', 3.5],
+  ['FCO', 'IST', 3], ['IST', 'CAI', 2.5],
+  ['MEX', 'GUA', 2.5], ['HND', 'SGN', 6.5], ['ICN', 'SGN', 5.5],
+  ['SYD', 'HKT', 14],
+];
+const airportRegion = Object.fromEntries(Object.entries(regions).flatMap(([name, codes]) => codes.map((code) => [code, name])));
+const regionNames = [...new Set([...Object.keys(regions), ...Object.keys(regionGroups)])];
+const connectionHours = Object.fromEntries(regionConnections.flatMap(([a, b, hours]) => [[`${a}-${b}`, hours], [`${b}-${a}`, hours]]));
+
+function areasFor(selection) {
+  return [...new Set(selection.flatMap((name) => regionGroups[name] ?? [name]))];
+}
+
+function nearbyAirports(primary, maxHours) {
+  return regionConnections.flatMap(([a, b, hours]) =>
+    hours <= maxHours && primary.has(a) !== primary.has(b) ? [primary.has(a) ? b : a] : []);
+}
+
 export const modes = ['Flight', 'Bus', 'Train', 'Ferry'];
 export const minimumDealDiscount = 35;
 export const months = 'January February March April May June July August September October November December'.split(' ');
@@ -111,21 +131,36 @@ export function utcTime(local, code) {
 export function interpret(prompt) {
   const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[–-]/g, ' ');
   const phrase = normalize(prompt);
-  if (/\bsouth\s?east asia\b/.test(phrase) && /\bsouth\s?west asia\b/.test(phrase)) {
-    throw new Error('Choose Southeast Asia or the Middle East for this search.');
-  }
   const included = Object.entries(places).filter(([code, [city, country]]) =>
     code !== 'BOS' && [city, country].some((name) => new RegExp(`\\b${normalize(name)}\\b`).test(phrase))).map(([code]) => code);
-  const namedRegion = Object.keys(regions).find((name) => new RegExp(`\\b${normalize(name)}\\b`).test(phrase));
-  const inferredRegion = included.length && Object.keys(regions).find((name) => included.every((code) => regions[name].includes(code)));
-  const region = (/\bsouth\s+east asia\b/.test(phrase) ? 'Southeast Asia' :
-    /\bsouth\s?west asia\b/.test(phrase) ? 'Middle East' : null) || namedRegion ||
-    inferredRegion || (/\boceania\b/.test(phrase) ? 'Pacific Islands' : null);
+  let regionText = phrase.replace(/\bsouth\s+east asia\b/g, 'southeast asia').replace(/\bsouth\s?west asia\b/g, 'middle east');
+  const named = regionNames.slice().sort((a, b) => b.length - a.length).filter((name) => {
+    const pattern = new RegExp(`\\b${normalize(name)}\\b`, 'g');
+    const found = pattern.test(regionText);
+    if (found) regionText = regionText.replace(pattern, ' ');
+    return found;
+  });
+  const selectedRegions = named.length ? named : [...new Set(included.map((code) => airportRegion[code]))];
+  const requiredRegions = named.length > 1 && /\b(?:both|each|all)\b/.test(phrase) ? named : [];
   const month = months.findIndex((name) => new RegExp(`\\b${name.toLowerCase()}\\b`).test(phrase)) + 1;
+  const horizon = /\bnext\s+(3|three|6|six)\s+months?\b/.exec(phrase)?.[1];
   const year = /\b20\d{2}\b/.exec(phrase)?.[0];
   const duration = /\b(one|two|three|four|\d+)\s*(weeks?|days?)\b/.exec(phrase);
   const number = duration && (Number(duration[1]) || { one: 1, two: 2, three: 3, four: 4 }[duration[1]]);
-  const count = /\b(two|three|four|five|[2-5])\s+countr(?:y|ies)\b/.exec(phrase)?.[1];
+  const countryText = phrase.replace(/\b(two|three|four|five)\b/g, (word) => ({ two: 2, three: 3, four: 4, five: 5 })[word]);
+  const range = /\b([2-5])\s+(?:(?:to|and|or)\s+)?([2-5])\s+countries\b/.exec(countryText);
+  const count = /\b(?:(at least|up to)\s+)?([2-5])(\+)?\s+countr(?:y|ies)\b/.exec(countryText);
+  let countries;
+  if (range) {
+    const [min, max] = range.slice(1).map(Number);
+    if (min > max) throw new Error('Enter the country range from lowest to highest.');
+    countries = min === max ? min : [min, max];
+  } else if (count) {
+    const [, limit, amount, plus] = count;
+    const n = Number(amount);
+    countries = limit === 'up to' && n > 2 ? [2, n] :
+      (limit === 'at least' || plus) && n < 5 ? [n, 5] : n;
+  }
   const banned = modes.filter((mode) => new RegExp(`\\b(no|skip|without) ${mode.toLowerCase()}(?:es|s)?\\b`).test(phrase));
   const by = /\b(?:back|home|return|returning)(?:\s+[a-z]+){0,3}\s+by\s+([a-z]+)\s+(\d{1,2})\b/.exec(phrase);
   const minStay = /\b(?:at least|min(?:imum)?)\s+(\d+)\s+nights?\b/.exec(phrase)?.[1];
@@ -134,12 +169,15 @@ export function interpret(prompt) {
     : /\bchecked bag\b/.test(phrase) ? 'checked'
       : /\bcarry on\b/.test(phrase) ? 'carry-on' : null;
   return {
-    ...(region || /\banywhere\b/.test(phrase) ? { region: region ?? 'Anywhere' } : {}),
-    ...(month || /\b(whenever|any month|anytime)\b/.test(phrase) ? { month } : {}),
-    ...(month && year ? { year: Number(year) } : {}),
+    ...(selectedRegions.length === 1 ? { region: selectedRegions[0] } :
+      selectedRegions.length > 1 ? { selectedRegions } : /\banywhere\b/.test(phrase) ? { region: 'Anywhere' } : {}),
+    ...(requiredRegions.length ? { requiredRegions } : {}),
+    ...(horizon ? { monthsAhead: horizon === '3' || horizon === 'three' ? 3 : 6 } :
+      month || /\b(whenever|any month|anytime)\b/.test(phrase) ? { month } : {}),
+    ...(!horizon && month && year ? { year: Number(year) } : {}),
     ...(duration ? { duration: number * (duration[2].startsWith('week') ? 7 : 1) } : {}),
     ...(/\bexactly\b/.test(phrase) && duration ? { flex: 0 } : {}),
-    ...(count ? { countries: Number(count) || { two: 2, three: 3, four: 4, five: 5 }[count] } : {}),
+    ...(countries ? { countries } : {}),
     ...(included.length ? { included } : {}),
     ...(by ? { returnBy: { month: months.findIndex((name) => name.toLowerCase() === by[1]) + 1, day: Number(by[2]) } } : {}),
     ...(minStay ? { minStay: Number(minStay) } : {}),
@@ -167,16 +205,35 @@ function isoDate(date) {
 export function criteria(input, now = today()) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Enter your trip details.');
   const {
-    region = 'Anywhere', month = 0, duration = 14, flex = 2, minStay = 2,
+    region = 'Anywhere', month = 0, monthsAhead = 0, duration = 14, flex = 2, minStay = 2,
     modes: allowed = modes, overnight = true, maxHours = 32, included = [], returnBy, budget = null, bag = 'none',
+    selectedRegions = region === 'Anywhere' ? [] : [region], requiredRegions = [],
+    nearby = Array.isArray(input.selectedRegions),
   } = input;
-  if (region !== 'Anywhere' && !Object.hasOwn(regions, region)) throw new Error('Select a supported region.');
-  const maxCountries = Math.min(5, regions[region]?.length ?? 5);
-  const countries = input.countries ?? Math.min(3, maxCountries);
+  if (![selectedRegions, requiredRegions].every((names) => Array.isArray(names) && names.length <= regionNames.length &&
+    names.every((name) => regionNames.includes(name)))) throw new Error('Select supported regions.');
+  if (typeof nearby !== 'boolean') throw new Error('Choose a destination flexibility option.');
+  const selectedAreas = areasFor(selectedRegions);
+  if (requiredRegions.some((name) => !areasFor([name]).some((area) => selectedAreas.includes(area)))) {
+    throw new Error('Select the regions you want to visit.');
+  }
+  const primary = new Set(selectedAreas.flatMap((name) => regions[name]));
+  const canExtend = nearby && Array.isArray(allowed) && allowed.includes('Flight') && nearbyAirports(primary, maxHours).length > 0;
+  const maxCountries = primary.size ? Math.min(5, primary.size + Number(canExtend)) : 5;
+  const requestedCountries = input.countries ?? Math.min(3, maxCountries);
+  let countries = requestedCountries;
+  let countryMax;
+  if (Array.isArray(requestedCountries)) {
+    if (requestedCountries.length !== 2) throw new Error('Choose a minimum and maximum country count.');
+    const [min, max] = requestedCountries;
+    countries = integer(min, 2, 5, 'Minimum countries');
+    countryMax = Math.min(integer(max, countries, 5, 'Maximum countries'), maxCountries);
+  }
   integer(month, 0, 12, 'Month');
+  if (![0, 3, 6].includes(monthsAhead) || (month && monthsAhead)) throw new Error('Choose one departure window.');
   integer(duration, 3, 45, 'Trip length');
   integer(flex, 0, 7, 'Date flexibility');
-  if (maxCountries === 2 && countries !== 2) throw new Error(`${region} supports two countries in this preview.`);
+  if (maxCountries === 2 && countries !== 2) throw new Error(`${selectedRegions[0]} supports two countries in this preview.`);
   integer(countries, 2, maxCountries, 'Number of countries');
   integer(minStay, 1, 14, 'Minimum nights');
   integer(maxHours, 2, 72, 'Maximum leg hours');
@@ -190,11 +247,18 @@ export function criteria(input, now = today()) {
   }
   if (typeof overnight !== 'boolean') throw new Error('Choose whether overnight travel is allowed.');
   const year = Number(now.slice(0, 4));
-  const monthYear = input.year ?? year + Number(month < Number(now.slice(5, 7)));
+  const currentMonth = Number(now.slice(5, 7));
+  const monthYear = input.year ?? year + Number(month < currentMonth);
   if (input.year !== undefined) integer(input.year, year, year + 1, 'Travel year');
   const monthStart = `${monthYear}-${String(month).padStart(2, '0')}-01`;
   const start = month ? [now, monthStart].sort().at(-1) : now;
-  const end = month ? new Date(Date.UTC(monthYear, month, 0)).toISOString().slice(0, 10) : shift(now, 181);
+  let end = month ? new Date(Date.UTC(monthYear, month, 0)).toISOString().slice(0, 10) : shift(now, 181);
+  if (monthsAhead) {
+    const targetMonth = currentMonth + monthsAhead;
+    const lastDay = new Date(Date.UTC(year, targetMonth, 0)).getUTCDate();
+    const targetDay = Math.min(Number(now.slice(8, 10)), lastDay);
+    end = new Date(Date.UTC(year, targetMonth - 1, targetDay)).toISOString().slice(0, 10);
+  }
   if (start > end) throw new Error('Choose a travel month in the future.');
   let deadline = null;
   if (typeof returnBy === 'string' && returnBy) deadline = isoDate(returnBy);
@@ -205,7 +269,13 @@ export function criteria(input, now = today()) {
     deadline = isoDate(`${returnYear}-${String(returnMonth).padStart(2, '0')}-${String(returnDay).padStart(2, '0')}`);
   }
   if (deadline && deadline < start) throw new Error('The return deadline is before your departure window.');
-  return { region, start, end, duration, flex, countries, minStay, modes: allowed, overnight, maxHours, included, deadline, budget, bag };
+  return {
+    region: selectedRegions.length === 1 ? selectedRegions[0] : 'Anywhere',
+    selectedRegions: [...new Set(selectedRegions)], selectedAreas, requiredRegions: [...new Set(requiredRegions)], nearby,
+    start, end, ...(monthsAhead ? { monthsAhead } : {}), duration, flex, countries,
+    ...(countryMax > countries ? { countryMax } : {}), minStay,
+    modes: allowed, overnight, maxHours, included, deadline, budget, bag,
+  };
 }
 
 const flight = (price, hours, time = '13:00') => ({ mode: 'Flight', price, hours, time, sources: [] });
@@ -253,25 +323,30 @@ const regionalHours = {
 function legOptions(from, to, useCalendar) {
   const known = fares[`${from}-${to}`];
   if (known || !useCalendar) return known ?? [];
-  const region = Object.keys(regionalHours).find((name) => regions[name].includes(from) && regions[name].includes(to));
-  const hours = from === 'BOS' ? places[to][4] : to === 'BOS' ? places[from][4] : regionalHours[region];
+  const sameRegion = airportRegion[from] === airportRegion[to] ? airportRegion[from] : null;
+  const hours = from === 'BOS' ? places[to][4] : to === 'BOS' ? places[from][4] :
+    regionalHours[sameRegion] ?? connectionHours[`${from}-${to}`];
   if (!hours) return [];
   // shortcut: approximate flight blocks seed calendar dates; exact seller results validate the schedule.
   return [{ mode: 'Flight', hours, time: from === 'BOS' ? '18:00' : '10:00', sources: [] }];
 }
 
-function* arrangements(codes, length, prefix = []) {
-  if (prefix.length === length) {
-    yield prefix;
-    return;
+export function matchesDestinationNights(legs, selectedAreas) {
+  if (!selectedAreas.length) return true;
+  let inside = 0;
+  let outside = 0;
+  for (let i = 1; i < legs.length; i++) {
+    const nights = daysBetween(legs[i - 1].arrive.slice(0, 10), legs[i].depart.slice(0, 10));
+    if (selectedAreas.includes(airportRegion[legs[i].from])) inside += nights;
+    else outside += nights;
   }
-  for (const code of codes) yield* arrangements(codes.filter((other) => other !== code), length, [...prefix, code]);
+  return outside === 0 || inside > outside;
 }
 
 function* schedules(route, request, date, calendars, index = 0, legs = []) {
   if (index === route.length - 1) {
     const nights = daysBetween(legs[0].depart.slice(0, 10), legs.at(-1).arrive.slice(0, 10));
-    if (Math.abs(nights - request.duration) <= request.flex) yield { legs, nights };
+    if (Math.abs(nights - request.duration) <= request.flex && matchesDestinationNights(legs, request.selectedAreas)) yield { legs, nights };
     return;
   }
   const from = route[index];
@@ -281,7 +356,7 @@ function* schedules(route, request, date, calendars, index = 0, legs = []) {
   if (!options.length) return;
 
   // shortcut: try a small set of stay lengths until calendar coverage supports a wider search.
-  const stay = Math.max(request.minStay, Math.floor((request.duration - 2) / request.countries));
+  const stay = Math.max(request.minStay, Math.floor((request.duration - 2) / (route.length - 2)));
   const stays = index ? [...new Set([request.minStay, stay, stay + 1, stay + 2])] : [0];
   for (const nights of stays) {
     const departure = shift(date, nights);
@@ -307,19 +382,46 @@ function* schedules(route, request, date, calendars, index = 0, legs = []) {
 }
 
 export function* countryLoops(request, useCalendar = false) {
-  const groups = request.region === 'Anywhere' ? Object.values(regions) : [regions[request.region]];
-  for (const group of groups) {
-    for (const stops of arrangements(group, request.countries)) {
-      if (request.included.some((code) => !stops.includes(code))) continue;
-      const route = ['BOS', ...stops, 'BOS'];
-      const hours = route.slice(1).map((to, i) => {
-        const options = legOptions(route[i], to, useCalendar).filter((option) => request.modes.includes(option.mode));
-        return Math.min(...options.map((option) => option.hours));
-      });
-      if (hours.every((value) => value <= request.maxHours)) {
-        yield { route, hours: hours.reduce((sum, value) => sum + value, 0) };
+  const maxStops = Math.min(request.countryMax ?? request.countries, Math.floor((request.duration + request.flex) / request.minStay));
+  if (maxStops < request.countries) return;
+  const groups = request.selectedAreas.length ? [request.selectedAreas] : Object.keys(regions).map((name) => [name]);
+  const routesSeen = new Set();
+  const hoursByLeg = new Map();
+  const requiredAreas = request.requiredRegions.map((name) => areasFor([name]));
+  function hoursFor(from, to) {
+    const key = `${from}-${to}`;
+    if (!hoursByLeg.has(key)) {
+      const options = legOptions(from, to, useCalendar).filter(({ mode }) => request.modes.includes(mode));
+      hoursByLeg.set(key, Math.min(...options.map(({ hours }) => hours)));
+    }
+    return hoursByLeg.get(key);
+  }
+  for (const areas of groups) {
+    const primary = new Set(areas.flatMap((name) => regions[name]));
+    const nearby = request.nearby && useCalendar && request.modes.includes('Flight') ? nearbyAirports(primary, request.maxHours) : [];
+    const choices = [...new Set([...primary, ...nearby])];
+    if (choices.length < request.countries || request.included.some((code) => !choices.includes(code))) continue;
+    function* visit(route, hours, extended) {
+      const from = route.at(-1);
+      const stops = route.length - 1;
+      if (stops >= request.countries) {
+        const homeHours = hoursFor(from, 'BOS');
+        const key = route.join('-');
+        if (homeHours <= request.maxHours && !routesSeen.has(key) && request.included.every((code) => route.includes(code)) &&
+          requiredAreas.every((area) => route.some((code) => area.includes(airportRegion[code])))) {
+          routesSeen.add(key);
+          yield { route: [...route, 'BOS'], hours: hours + homeHours, extended,
+            crossRegion: new Set(route.slice(1).map((code) => airportRegion[code])).size > 1 };
+        }
+      }
+      if (stops >= maxStops) return;
+      for (const to of choices) {
+        if (route.includes(to) || (extended && !primary.has(to))) continue;
+        const legHours = hoursFor(from, to);
+        if (legHours <= request.maxHours) yield* visit([...route, to], hours + legHours, extended || !primary.has(to));
       }
     }
+    yield* visit(['BOS'], 0, false);
   }
 }
 
@@ -330,7 +432,7 @@ export function plan(request, { routes, calendars } = {}) {
   const dates = [...new Set([request.start, request.end, ...Array.from({
     length: Math.floor(daysBetween(request.start, request.end) / step),
   }, (_, i) => shift(request.start, (i + 1) * step))])];
-  for (const { route } of routes ?? countryLoops(request, Boolean(calendars))) {
+  for (const { route, extended } of routes ?? countryLoops(request, Boolean(calendars))) {
     for (const date of dates) {
       for (const trip of schedules(route, request, date, calendars)) {
         const key = route.join('-') + ' ' + trip.legs.map((leg) => leg.mode).join('-');
@@ -338,7 +440,7 @@ export function plan(request, { routes, calendars } = {}) {
         const previous = candidates.get(key);
         if (!previous || total < previous.total || (total === previous.total &&
           Math.abs(trip.nights - request.duration) < Math.abs(previous.nights - request.duration))) {
-          candidates.set(key, { ...trip, route, total, currency: 'USD', status: calendars ? 'estimate' : 'sample' });
+          candidates.set(key, { ...trip, route, extended, total, currency: 'USD', status: calendars ? 'estimate' : 'sample' });
         }
       }
     }

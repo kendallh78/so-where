@@ -1,7 +1,8 @@
-import { mapCenter, mapDots, mapWidth, overviewFrame, overviewPan, overviewRegions } from './launch-art.js';
+import { mapCenter, mapDots, mapWidth, overviewFrame, overviewGateways, overviewPan, overviewRegions } from './launch-art.js';
 
 const land = ['#1c503c', '#194939', '#21523c', '#1b4e3c', '#22553e', '#1e4938', '#204d39'];
 const lime = '#d4f876';
+const nearbyGreen = '#97cda5';
 const labelPositions = { France: [-.2, 46.5], Spain: [-3.7, 39.8], Portugal: [-8.35, 40.95] };
 const canvas = document.querySelector('#route-map');
 const ctx = canvas.getContext('2d');
@@ -38,6 +39,8 @@ let driftFrame;
 let driftTime = 0;
 let preview = null;
 let highlightedDots = [];
+let nearbyDots = [];
+let nearbyStops = [];
 let rippleProgress = 1;
 let glow = 0;
 let world = null;
@@ -128,9 +131,18 @@ function dotsForRegion(region) {
   });
 }
 
-function drawHighlightedDots(opacity) {
-  ctx.fillStyle = lime;
-  for (const { x, y, delay } of highlightedDots) {
+function dotsForGateway(code) {
+  const center = overviewGateways[code];
+  if (!center) return [];
+  const [lon, lat] = center;
+  return mapDots.map(([x, y]) => ({ x, y, distance: Math.hypot(x - lon, y - lat) }))
+    .sort((a, b) => a.distance - b.distance).slice(0, 10)
+    .map(({ x, y, distance }) => ({ x, y, delay: Math.min(.66, .35 + distance / 200) }));
+}
+
+function drawHighlightedDots(dots, color, opacity) {
+  ctx.fillStyle = color;
+  for (const { x, y, delay } of dots) {
     const reveal = smooth((rippleProgress - delay) / .26);
     if (!reveal) continue;
     const crest = Math.sin(Math.PI * reveal);
@@ -153,7 +165,10 @@ function drawOverview(width, height, opacity) {
   ctx.translate(-mapCenter.x, -mapCenter.y);
   ctx.globalAlpha = .25 * opacity;
   ctx.drawImage(overviewTile, 0, 0);
-  if (glow > 0) drawHighlightedDots(opacity);
+  if (glow > 0) {
+    drawHighlightedDots(nearbyDots, nearbyGreen, opacity * .75);
+    drawHighlightedDots(highlightedDots, lime, opacity);
+  }
   ctx.restore();
 }
 
@@ -238,6 +253,18 @@ function draw() {
 
   if (detail < 1 || !world) drawOverview(width, height, world ? 1 - detail : 1);
   if (world && detail > 0) drawCountries(width, height, ratio * scale, scale, detail);
+  if (detail > 0 && nearbyStops.length) {
+    ctx.save();
+    ctx.globalAlpha = detail;
+    ctx.fillStyle = nearbyGreen;
+    for (const code of nearbyStops) {
+      const [x, y] = project(places[code][3]);
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
   const dots = stops.map(project);
   const labelOpacity = smooth((135 - spanX) / 64);
@@ -332,7 +359,8 @@ function sameView(first, second) {
 }
 
 function moveTo(view, highlight) {
-  if (sameView(view, destination) && highlight === preview) {
+  const key = highlight ? JSON.stringify([highlight.areas, highlight.nearby]) : null;
+  if (sameView(view, destination) && key === preview) {
     draw();
     syncDrift();
     return;
@@ -341,7 +369,7 @@ function moveTo(view, highlight) {
   cancelAnimationFrame(cameraFrame);
   cancelAnimationFrame(driftFrame);
   destination = view;
-  preview = highlight;
+  preview = key;
   const from = camera;
   const target = view === overview ? { ...view, lon: idleLongitude() } : view;
   const endLon = unwrap(target.lon, from.lon);
@@ -351,7 +379,10 @@ function moveTo(view, highlight) {
   const duration = moves ? 1000 : 760;
   const initialGlow = glow;
   const initialRipple = rippleProgress;
-  if (highlight) highlightedDots = dotsForRegion(highlight);
+  if (highlight) {
+    highlightedDots = highlight.areas.flatMap(dotsForRegion);
+    nearbyDots = highlight.nearby.flatMap(dotsForGateway);
+  }
   const start = performance.now();
 
   function animate(now) {
@@ -399,19 +430,23 @@ fetch(new URL('./world.json', import.meta.url))
   .then((data) => { world = data?.map(countryShape).sort((a, b) => a.rank - b.rank); draw(); })
   .catch(() => draw());
 
-export function showRoute(selection, destinations, coverage, region, searched) {
+export function showRoute(selection, destinations, region, searched) {
   trip = selection;
   route = selection?.route ?? [];
   places = destinations;
-  const visible = selection ? route.slice(1, -1) : coverage;
+  const { label, codes, nearby } = region;
+  nearbyStops = searched && !selection ? nearby : [];
+  const visible = selection ? route.slice(1, -1) : [...codes, ...nearby];
   const positions = visible.map((code) => places[code]?.[3]).filter(Boolean);
   workspace.classList.toggle('world-overview', !searched);
   canvas.setAttribute('aria-label', selection
     ? `Map of ${route.map((code) => places[code][0]).join(' to ')}. Lines show planned connections.`
-    : positions.length ? (searched ? `Map of ${region}. Select a trip to view its route.`
-      : `World map. ${region} highlighted. Search to zoom in.`) : 'World map. Choose a region to highlight.');
+    : positions.length ? (searched ? `Map of ${label}. Select a trip to view its route.`
+      : `World map. ${label} highlighted. Search to zoom in.`) +
+        (nearby.length ? ` Nearby candidates: ${nearby.map((code) => places[code][1]).join(', ')}.` : '')
+      : 'World map. Choose regions to highlight.');
   if (zoom !== 1) updateZoom(1);
   const view = viewFor(positions);
-  const highlight = !searched && view !== overview ? region : null;
+  const highlight = !searched && region.areas.length ? region : null;
   moveTo(searched ? view : overview, highlight);
 }

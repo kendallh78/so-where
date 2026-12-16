@@ -1,5 +1,4 @@
-import { criteria, interpret, minimumDealDiscount, places, qualifyingDeals, regionConnections, regionGroups, regions } from './planner.mjs';
-import { liveTrips, serpSearch } from './serpapi.mjs';
+import { interpret, sampleSearch, sampleSettings } from './sample-trips.mjs';
 
 export const siteFiles = {
   '/': ['index.html', 'text/html'],
@@ -10,6 +9,7 @@ export const siteFiles = {
   '/launch-art.js': ['launch-art.js', 'text/javascript'],
   '/world.json': ['world.json', 'application/json'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/destination-thumbnails.webp': ['destination-thumbnails.webp', 'image/webp'],
 };
 
 function json(status, data) {
@@ -27,40 +27,40 @@ export async function readTripInput(contentType, stream) {
   return JSON.parse(body + decoder.decode());
 }
 
-export function createTripApi() {
-  let pricing = false;
-  return async function handle(method, route, key, input) {
+export function createTripApi({ verification } = {}) {
+  return async function handle(method, route, input) {
     if (method === 'GET' && route === '/api/settings') {
-      return json(200, { places, regions, regionGroups, regionConnections, live: Boolean(key), minimumDealDiscount });
+      return json(200, { ...sampleSettings, verification: verification?.limits });
     }
-    if (method !== 'POST' || !['/api/interpret', '/api/search'].includes(route)) {
+    if (method !== 'POST' || !['/api/interpret', '/api/search', '/api/verify'].includes(route) ||
+      (route === '/api/verify' && !verification)) {
       return json(404, { error: 'Page unavailable.' });
     }
 
-    let options;
+    let draft;
+    let criteria;
     try {
       const details = await input();
       if (route === '/api/interpret') {
         if (typeof details?.prompt !== 'string') throw new Error('Enter a trip request.');
         return json(200, interpret(details.prompt));
       }
-      options = criteria(details);
+      if (route === '/api/search') return json(200, sampleSearch(details));
+      const { trips, options } = sampleSearch(details.search);
+      draft = trips.find((trip) => trip.legs.length + 1 <= verification.limits.perCheck &&
+        trip.legs.every(({ mode }) => mode === 'Flight') &&
+        JSON.stringify(trip.route) === JSON.stringify(details.route) &&
+        JSON.stringify(trip.legs.map(({ depart }) => depart)) === JSON.stringify(details.departures));
+      if (!draft) return json(400, { error: 'Select an eligible flight-only sample itinerary and search again if your dates changed.' });
+      criteria = options;
     } catch (error) {
       return json(400, { error: error instanceof SyntaxError ? 'Enter valid trip details.' : error.message });
     }
-    if (!key) return json(200, { options, trips: [], reason: 'live-unavailable' });
-    if (!options.modes.includes('Flight')) return json(400, { error: 'Enable flights to check a live flight price.' });
-    if (pricing) return json(429, { error: 'A live price check is already in progress.' });
-    pricing = true;
     try {
-      const { trips, window, routesChecked, countryCountsChecked, incomplete } = await liveTrips(options, (parameters) => serpSearch(key, parameters));
-      const deals = qualifyingDeals(trips, options.budget);
-      const aboveBudget = !deals.length && options.budget !== null && qualifyingDeals(trips, null).length > 0;
-      return json(200, { options, trips: deals, aboveBudget, window, routesChecked, countryCountsChecked, incomplete });
-    } catch {
+      return json(200, { quote: await verification.check(draft, criteria) });
+    } catch (error) {
+      if (error.code === 'FARE_LIMIT') return json(429, { error: error.message });
       return json(502, { error: 'The fare provider could not finish this check. Try again in a moment.' });
-    } finally {
-      pricing = false;
     }
   };
 }

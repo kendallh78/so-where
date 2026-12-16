@@ -138,9 +138,11 @@ export async function liveTrips(request, search, now = today()) {
 
 export async function serpSearch(key, parameters) {
   const query = new URLSearchParams({ engine: 'google_flights', api_key: key, ...parameters });
-  const response = await fetch(`https://serpapi.com/search.json?${query}`, { signal: AbortSignal.timeout(12_000) });
+  const response = await fetch(`https://serpapi.com/search.json?${query}`, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error('SerpApi could not return a quote.');
   const data = await response.json();
-  if (data.error) throw new Error('SerpApi could not return a quote.');
+  if (data.error && data.search_metadata?.status !== 'Success') {
+    throw new Error('SerpApi could not return a quote.');
+  }
   return data;
 }

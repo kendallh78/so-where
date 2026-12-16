@@ -4,6 +4,18 @@ const land = ['#1c503c', '#194939', '#21523c', '#1b4e3c', '#22553e', '#1e4938', 
 const lime = '#d4f876';
 const nearbyGreen = '#97cda5';
 const labelPositions = { France: [-.2, 46.5], Spain: [-3.7, 39.8], Portugal: [-8.35, 40.95] };
+export const transportIcons = {
+  Flight: 'M22 2c-1-1-3 0-4 1l-5 5-8-2-2 2 6 4-3 3H3l-1 1 4 2 2 4 1-1v-3l3-3 4 6 2-2-2-8 5-5c1-1 2-3 1-4Z',
+  Train: 'M7 3h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 5h14m-14 5h14m-11 5-3 3m11-3 3 3M8 15h.1m7.9 0h.1',
+  Bus: 'M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 7h16M4 13h16m-12 2h.1m7.9 0h.1M7 19v3m10-3v3',
+  Ferry: 'M3 14l9-4 9 4-3 5M6 19l-3-5m3-2 1-5h10l1 5M10 7V3h4v4M2 21q3 0 5-2 5 4 10 0 2 2 5 2',
+};
+const mapTransportIcons = {
+  ...transportIcons,
+  Bus: 'M3 16V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 1.5l2 4V16H3Zm0-5h18M9 5v6m6-6v6M5 16a2 2 0 1 0 4 0m6 0a2 2 0 1 0 4 0',
+  Train: 'M6 16V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2Zm0-4h12M8 18l-2 3m10-3 2 3m-8-6h.1m3.9 0h.1',
+};
+const legIcons = Object.fromEntries(Object.entries(mapTransportIcons).map(([mode, path]) => [mode, new Path2D(path)]));
 const canvas = document.querySelector('#route-map');
 const ctx = canvas.getContext('2d');
 const workspace = canvas.closest('.workspace');
@@ -67,19 +79,44 @@ function badge(message, x, y, maxWidth) {
   ctx.fillText(message, x + 9, y + 0.5);
 }
 
-function legLine(start, end, flight) {
+function legLine(start, end, mode, gateway = false) {
   const [x, y] = start;
   const [toX, toY] = end;
-  const bend = Math.min(flight ? 95 : 32, Math.abs(toX - x) * .19 + 6);
+  const bend = Math.min(gateway ? 95 : 32, Math.abs(toX - x) * .19 + 6);
+  const midX = (x + toX) / 2;
+  const midY = (y + toY - bend) / 2;
+  const marker = Math.hypot(toX - x, toY - y) >= 85 ? legIcons[mode] : null;
+  const groundMarker = mode === 'Bus' || mode === 'Train';
+  ctx.save();
+  if (marker) {
+    const halfWidth = groundMarker ? 11 : 12;
+    const halfHeight = groundMarker ? 10 : 12;
+    ctx.beginPath();
+    ctx.rect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    ctx.rect(midX - halfWidth, midY - halfHeight, 2 * halfWidth, 2 * halfHeight);
+    ctx.clip('evenodd');
+  }
   ctx.beginPath();
   ctx.moveTo(x, y);
-  ctx.quadraticCurveTo((x + toX) / 2, (y + toY) / 2 - bend, toX, toY);
+  ctx.quadraticCurveTo(midX, midY - bend / 2, toX, toY);
   ctx.lineCap = 'round';
-  ctx.setLineDash(flight ? [8, 5] : []);
+  ctx.setLineDash(gateway ? [7, 5] : []);
   ctx.strokeStyle = lime;
-  ctx.lineWidth = flight ? 2.5 : 3.2;
+  ctx.lineWidth = gateway ? 2.5 : 3.6;
   ctx.stroke();
-  ctx.setLineDash([]);
+  ctx.restore();
+  if (!marker) return;
+  ctx.save();
+  ctx.translate(midX, midY);
+  if (gateway) ctx.rotate(Math.atan2(toY - y, toX - x) + Math.PI / 4);
+  ctx.translate(-9, -9);
+  ctx.scale(.75, .75);
+  ctx.strokeStyle = gateway ? lime : '#f4efcd';
+  ctx.lineWidth = groundMarker ? 2.3 : 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke(marker);
+  ctx.restore();
 }
 
 function unwrap(lon, center) {
@@ -296,9 +333,9 @@ function draw() {
   const isWest = unwrap(places.BOS[3][0], centerLon) < centerLon;
   const inbound = [isWest ? -6 : width + 6, Math.min(height * .65, height - 100)];
   const outbound = [isWest ? -6 : width + 6, Math.max(52, height * .17)];
-  legLine(inbound, first, true);
-  legLine(last, outbound, true);
-  for (let i = 1; i < dots.length; i++) legLine(dots[i - 1], dots[i], trip.legs[i].mode === 'Flight');
+  legLine(inbound, first, 'Flight', true);
+  legLine(last, outbound, 'Flight', true);
+  for (let i = 1; i < dots.length; i++) legLine(dots[i - 1], dots[i], trip.legs[i].mode);
   badge('From Boston', isWest ? 16 : width - 117, inbound[1] - 24, width);
   badge('To Boston', isWest ? 16 : width - 100, outbound[1] - 20, width);
 
@@ -316,7 +353,10 @@ function draw() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(i + 1, x, y + 1);
-    const label = places[route[i + 1]][0];
+    const arrival = Date.parse(trip.legs[i].arrive.slice(0, 10));
+    const departure = Date.parse(trip.legs[i + 1].depart.slice(0, 10));
+    const nights = (departure - arrival) / 86_400_000;
+    const label = `${places[route[i + 1]][0]} · ${nights} ${nights === 1 ? 'night' : 'nights'}`;
     ctx.font = '650 13px system-ui, sans-serif';
     const labelWidth = ctx.measureText(label).width + 19;
     badge(label, x + 20 + labelWidth > width - 6 ? x - 20 - labelWidth : x + 20, y, width);

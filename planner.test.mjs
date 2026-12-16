@@ -1,9 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { countryLoops, criteria, evaluateDeal, interpret, matchesDestinationNights, places, plan, qualifyingDeals, regionGroups, regions, shift, utcTime } from './planner.mjs';
-import { liveTrips, quoteTrip } from './serpapi.mjs';
+import { liveTrips, quoteTrip, serpSearch } from './serpapi.mjs';
 
 const now = '2026-12-14';
+
+test('SerpApi empty results are distinct from failed lookups', async (t) => {
+  const empty = {
+    search_metadata: { status: 'Success' },
+    error: "Google Flights hasn't returned any results for this query.",
+  };
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(empty));
+  assert.deepEqual(await serpSearch('fixture', { booking_token: 'fixture' }), empty);
+  fetch.mock.mockImplementation(async () => Response.json({
+    search_metadata: { status: 'Error' }, error: 'Provider timeout.',
+  }));
+  await assert.rejects(serpSearch('fixture', { booking_token: 'fixture' }), /could not return a quote/);
+});
 
 test('vague dates and regions become bounded, distinct search settings', () => {
   const request = criteria(interpret('Two weeks in Southwest Asia, sometime in January, back by January 30'), now);

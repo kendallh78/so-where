@@ -37,7 +37,7 @@ await build({
           if (request.method === 'OPTIONS' && portfolioRequest) {
             return new Response(null, { status: 204, headers: cors });
           }
-          const response = await handle(request.method, route, env.SERPAPI_API_KEY,
+          const response = await handle(request.method, route,
             () => readTripInput(request.headers.get('content-type'), request.body));
           if (portfolioRequest) {
             for (const [header, value] of Object.entries(cors)) response.headers.set(header, value);

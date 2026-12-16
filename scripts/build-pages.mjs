@@ -1,13 +1,10 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { minimumDealDiscount, places, regionConnections, regionGroups, regions } from '../planner.mjs';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 
-const [, , output, endpoint] = process.argv;
-if (!output || !endpoint) throw new Error('Usage: node scripts/build-pages.mjs <destination> <HTTPS API origin>');
-const api = new URL(endpoint);
-if (api.protocol !== 'https:' || api.username || api.password || api.pathname !== '/' || api.search || api.hash) {
-  throw new Error('Supply a plain HTTPS API origin.');
-}
+const [, , output] = process.argv;
+if (!output) throw new Error('Usage: node scripts/build-pages.mjs <destination>');
 
 const destination = resolve(output);
 const source = new URL('../site/', import.meta.url);
@@ -15,7 +12,12 @@ await mkdir(destination, { recursive: true });
 await cp(source, destination, { recursive: true });
 const html = await readFile(new URL('index.html', source), 'utf8');
 await writeFile(join(destination, 'index.html'),
-  html.replace('</head>', `  <meta name="trip-api-origin" content="${api.origin}">\n</head>`));
-await writeFile(join(destination, 'settings.json'),
-  JSON.stringify({ places, regions, regionGroups, regionConnections, minimumDealDiscount, live: false }));
+  html.replace('</head>', '  <meta name="trip-data" content="sample">\n</head>'));
+await build({
+  entryPoints: [fileURLToPath(new URL('../sample-trips.mjs', import.meta.url))],
+  bundle: true,
+  format: 'esm',
+  outfile: join(destination, 'sample-api.js'),
+});
+await rm(join(destination, 'settings.json'), { force: true });
 await writeFile(join(destination, '.nojekyll'), '');

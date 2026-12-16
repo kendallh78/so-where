@@ -12,7 +12,9 @@ A multi-country trip planner that searches for standout transport deals and buil
 npm start
 ```
 
-Open [the planner](http://127.0.0.1:4175). Select one or more broad regions or expand them to choose individual areas. **Anywhere** clears the geographic selection. The selected regions form the preferred area, and a request such as “visit both Europe and North Africa” requires a stop in each.
+Open [the local preview](http://127.0.0.1:4175) and click **Let’s find out** to see sample fares, routes, and itinerary details. Edit files in `site/` and refresh to see your changes. Preview searches use zero SerpApi credits, even with a key in your environment.
+
+Select one or more broad regions or expand them to choose individual areas. **Anywhere** clears the geographic selection. The selected regions form the preferred area, and a request such as “visit both Europe and North Africa” requires a stop in each.
 
 **Countries** defaults to **2–3**. Choose an inclusive range or an exact count. A trip request can set the same preference with phrases such as “2–4 countries” or “at least three countries.” The planner respects the minimum and limits the upper end to the stops supported by the selected regions and minimum stay.
 
@@ -20,7 +22,7 @@ Open [the planner](http://127.0.0.1:4175). Select one or more broad regions or e
 
 The dotted world map stays full-width while you choose regions. Lime marks the selection and soft green dots identify nearby candidates with a supported connection. Search frames the supported gateways and opens the split results layout. Regional views use bundled public-domain [Natural Earth 1:110m country boundaries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). Routes connect the selected stops schematically.
 
-## Deal rules
+## Planned deal rules
 
 - A seller quote must be at least **35% below the recent average** from the provider’s price history for the itinerary. Use at least seven distinct observation dates in the preceding 90 days. When the provider supplies a typical range, the quote also has to be below its lower bound.
 - A transport budget is a hard ceiling. A quote with insufficient comparable history, an ordinary price, or a total above the ceiling stays out of results.
@@ -28,23 +30,22 @@ The dotted world map stays full-width while you choose regions. Lime marks the s
 
 ## Check a live flight quote
 
-Put `SERPAPI_API_KEY` in a local `.env` file, then run the server with that file.
+For a dedicated live test, stop the preview and start the server with `--live` and `SERPAPI_API_KEY` in your local `.env`.
 
 ```sh
-node --env-file=.env server.mjs
+node --env-file=.env server.mjs --live
 ```
 
-The live flight search checks fare calendars for up to two shortlisted route orders. When eligible, an itinerary within the selection shares that shortlist with one that crosses a region boundary. A range favors comparing two different country counts when feasible, and the results show which counts were checked. **Next 3 months** and **Next 6 months** request the full rolling departure window. Other departure choices check up to four weeks. Calendar prices rank the candidate dates. A separate exact-date lookup retrieves seller quotes for the finalists. Searches with up to three countries use at most 18 provider calls before any identical-query cache hits. The UI shows the window requested and flags partial provider coverage. Live provider coverage and seller handoff still need testing with credentials. [Calendar API](https://serpapi.com/google-flights-calendar-api) · [Booking options](https://serpapi.com/google-flights-booking-options)
+The portfolio and local preview calculate itineraries from sample fares. In private mode, select an all-flight itinerary with up to three destinations, open **View itinerary**, and confirm **Check current prices**. The verifier checks that itinerary's exact flights and dates and shows a seller quote when available. A quote can differ from the sample price. [Booking options](https://serpapi.com/google-flights-booking-options)
 
-Live ground quotes, broad live date discovery, automated alerts, and indexed timetable retrieval are later parts of the project plan. Without live credentials, the app shows an empty deals list. Sample route and fare data stay in the planner’s working data and tests.
+Private mode reserves at most five outbound requests per check and 25 per UTC calendar month for this checkout. Reservations persist under the Git-ignored `.fare-usage/` directory across server restarts. The allowance counts attempted provider requests conservatively, and identical checks within ten minutes reuse the previous result in the running server.
 
 ## Repository layout
 
 - `site/` contains the site's HTML, CSS, browser JavaScript, and map assets.
-- `server.mjs` runs the local preview. `server-core.mjs` serves the search API in Node and in the hosted app.
-- `planner.mjs` handles trip planning, and `serpapi.mjs` checks fares from the server.
-- `scripts/build-sites.mjs` bundles the hosted search API. It reads `SERPAPI_API_KEY` from the server environment.
-- `scripts/build-pages.mjs` prepares the public interface for GitHub Pages. It takes an output directory and the HTTPS origin of the search API. The Pages build contains no API key.
+- `server.mjs` runs the local preview. `server-core.mjs` serves sample results and accepts private fare checks when started in live mode.
+- `planner.mjs` handles trip planning. `live-verify.mjs` budgets exact-date fare checks through `serpapi.mjs`.
+- `scripts/build-pages.mjs` takes an output directory and bundles the planner for GitHub Pages. The public site runs sample searches in the browser with zero provider calls.
 - `planner.test.mjs` covers trip planning and fare checks using fixtures. `docs/project-plan.md` records the discovery plan.
 
 ## Verify

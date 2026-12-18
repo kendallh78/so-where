@@ -100,8 +100,7 @@ function nearbyAirports(primary, maxHours) {
 export const modes = ['Flight', 'Bus', 'Train', 'Ferry'];
 export const minimumDealDiscount = 35;
 export const months = 'January February March April May June July August September October November December'.split(' ');
-const clocks = Object.fromEntries(Object.entries(places).map(([code, [, , timeZone]]) =>
-  [code, new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'short' })]));
+const clocks = new Map();
 
 export function today() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: places.BOS[2] }).format(new Date());
@@ -116,7 +115,12 @@ function daysBetween(a, b) {
 }
 
 export function localTime(instant, code) {
-  return clocks[code].format(instant);
+  if (!clocks.has(code)) {
+    clocks.set(code, new Intl.DateTimeFormat('sv-SE', {
+      timeZone: places[code][2], dateStyle: 'short', timeStyle: 'short',
+    }));
+  }
+  return clocks.get(code).format(instant);
 }
 
 export function utcTime(local, code) {

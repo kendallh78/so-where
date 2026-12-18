@@ -56,6 +56,7 @@ let nearbyStops = [];
 let rippleProgress = 1;
 let glow = 0;
 let world = null;
+let worldLoading = null;
 let route = [];
 let trip = null;
 let places = {};
@@ -542,12 +543,17 @@ window.addEventListener('load', syncDrift, { once: true });
 document.addEventListener('visibilitychange', syncDrift);
 reducedMotion.addEventListener('change', syncDrift);
 
-fetch(new URL('./world.json', import.meta.url))
-  .then((response) => response.ok ? response.json() : null)
-  .then((data) => { world = data?.map(countryShape).sort((a, b) => a.rank - b.rank); draw(); })
-  .catch(() => draw());
+function loadWorld() {
+  if (world || worldLoading) return;
+  worldLoading = fetch(new URL('./world.json', import.meta.url))
+    .then((response) => response.ok ? response.json() : null)
+    .then((data) => { world = data?.map(countryShape).sort((a, b) => a.rank - b.rank); draw(); })
+    .catch(() => draw())
+    .finally(() => { worldLoading = null; });
+}
 
 export function showRoute(selection, destinations, region, searched) {
+  if (searched) loadWorld();
   trip = selection;
   route = selection?.route ?? [];
   places = destinations;

@@ -27,7 +27,6 @@ const sort = document.querySelector('#sort');
 const mapSummary = document.querySelector('#map-summary');
 const mapRoute = document.querySelector('#map-route');
 const mapTotal = document.querySelector('#map-total');
-const requestLabel = document.querySelector('#trip-request-label');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const sampleApi = document.querySelector('meta[name="trip-data"]')?.content === 'sample'
   ? import('./sample-api.js') : null;
@@ -481,6 +480,18 @@ function updateTripCard(group, trip) {
   }
 }
 
+function setPromptLayout(inline) {
+  if (promptForm.classList.contains('inline-request') === inline) return;
+  promptForm.classList.toggle('inline-request', inline);
+  tripRequest.open = false;
+  tripRequest.hidden = inline;
+  if (inline) tripRequest.after(promptForm);
+  else tripRequest.append(promptForm);
+  prompt.rows = inline ? 1 : 4;
+  prompt.wrap = inline ? 'off' : 'soft';
+  prompt.placeholder = inline ? 'Describe a new trip' : 'Two weeks in Europe in January';
+}
+
 function selectTrip(trip) {
   selected = trip;
   for (const group of groups) {
@@ -496,8 +507,7 @@ function selectTrip(trip) {
     }
   }
   mapSummary.hidden = !trip;
-  tripRequest.classList.toggle('refine-trip', Boolean(trip));
-  requestLabel.textContent = trip ? 'Describe a new trip' : 'Describe your trip';
+  setPromptLayout(Boolean(trip));
   if (trip) {
     mapRoute.textContent = trip.route.map((code) => places[code][0]).join(' → ');
     mapTotal.textContent = money.format(trip.total);
@@ -710,13 +720,18 @@ async function search() {
     submittedRegion = regionSelection().label;
     searchedRegion = submittedRegion;
     showLoading();
-    if (!sampleApi && new URLSearchParams(window.location.search).has('preview-loading')) {
-      await new Promise(resolve => setTimeout(resolve, 6000));
-    }
-    if (searchedRegion !== submittedRegion) return;
-    const result = await post('/api/search', options);
+    const loadingTime = !sampleApi && new URLSearchParams(window.location.search).has('preview-loading') ? 6000 : 2600;
+    const [result] = await Promise.all([
+      post('/api/search', options),
+      new Promise(resolve => setTimeout(resolve, loadingTime)),
+    ]);
     if (searchedRegion !== submittedRegion) return;
     finishLoading();
+    if (prompt.value === appliedPrompt) {
+      prompt.value = '';
+      appliedPrompt = '';
+      promptNote.textContent = '';
+    }
     lastSearch = options;
     results = result.trips;
     renderResults();
@@ -764,6 +779,10 @@ async function search() {
 promptForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (applyButton.disabled) return;
+  if (promptForm.classList.contains('inline-request')) {
+    await search();
+    return;
+  }
   applyButton.disabled = true;
   submit.disabled = true;
   try {
@@ -777,6 +796,12 @@ promptForm.addEventListener('submit', async (event) => {
   }
 });
 prompt.addEventListener('input', () => { promptNote.textContent = ''; });
+prompt.addEventListener('keydown', (event) => {
+  if (promptForm.classList.contains('inline-request') && event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    promptForm.requestSubmit();
+  }
+});
 tripRequest.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || !tripRequest.open) return;
   tripRequest.open = false;

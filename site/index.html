@@ -255,13 +255,16 @@
           <details id="trip-request" class="trip-request">
             <summary>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0c1.6 8 4 10.4 12 12-8 1.6-10.4 4-12 12C10.4 16 8 13.6 0 12 8 10.4 10.4 8 12 0Z"/></svg>
-              <span id="trip-request-label">Describe your trip</span>
-              <svg class="refine-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+              <span>Describe your trip</span>
             </summary>
             <form id="prompt-form" class="prompt-form" aria-label="Trip request">
+              <svg class="prompt-sparkle" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0c1.6 8 4 10.4 12 12-8 1.6-10.4 4-12 12C10.4 16 8 13.6 0 12 8 10.4 10.4 8 12 0Z"/></svg>
               <label for="prompt" class="sr-only">Trip request</label>
               <textarea id="prompt" rows="4" maxlength="300" placeholder="Two weeks in Europe in January" required></textarea>
-              <button id="interpret" type="submit" class="primary">Somewhere, please</button>
+              <button id="interpret" type="submit" class="primary" aria-label="Submit trip request">
+                <span class="prompt-button-text">Somewhere, please</span>
+                <svg class="prompt-button-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+              </button>
               <p id="prompt-note" class="form-note" role="status"></p>
             </form>
           </details>

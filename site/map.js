@@ -60,6 +60,8 @@ let route = [];
 let trip = null;
 let places = {};
 let zoom = 1;
+let searching = false;
+let scanProgress = 0;
 
 function badge(message, x, y, maxWidth) {
   ctx.font = '650 13px system-ui, sans-serif';
@@ -231,7 +233,22 @@ function drawOverview(width, height, opacity) {
   ctx.drawImage(overviewTile, 0, 0);
   if (glow > 0) {
     drawHighlightedDots(nearbyDots, nearbyGreen, opacity * .75);
-    drawHighlightedDots(highlightedDots, lime, opacity);
+    drawHighlightedDots(highlightedDots, lime, opacity * (searching && !reducedMotion.matches ? .4 : 1));
+  }
+  if (searching && !reducedMotion.matches) {
+    const selected = Boolean(preview);
+    const wave = scanProgress * 1.36 - .18;
+    ctx.fillStyle = lime;
+    for (const dot of selected ? highlightedDots : mapDots) {
+      const [x, y] = selected ? [dot.x, dot.y] : dot;
+      const position = selected ? dot.delay / .66 : x / mapWidth;
+      const brightness = Math.max(0, 1 - Math.abs(position - wave) / .18);
+      if (!brightness) continue;
+      ctx.globalAlpha = opacity * brightness * .9;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.6 + brightness * 1.5, 0, 2 * Math.PI);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -423,9 +440,20 @@ function updateZoom(value) {
 function syncDrift() {
   cancelAnimationFrame(driftFrame);
   if (destination !== overview || camera.spanX !== overview.spanX || zoom !== 1 ||
-    preview || !workspace.classList.contains('world-overview') ||
+    (!searching && !workspace.classList.contains('world-overview')) ||
     !intro.hidden || document.hidden || reducedMotion.matches) return;
 
+  if (searching) {
+    const start = performance.now();
+    function scan(now) {
+      scanProgress = ((now - start) % 2400) / 2400;
+      draw();
+      driftFrame = requestAnimationFrame(scan);
+    }
+    driftFrame = requestAnimationFrame(scan);
+    return;
+  }
+  if (preview) return;
   let previous = performance.now();
   function drift(now) {
     const elapsed = Math.max(0, Math.min(now - previous, 50));
@@ -536,6 +564,14 @@ export function showRoute(selection, destinations, region, searched) {
       : 'World map. Choose regions to highlight.');
   if (zoom !== 1) updateZoom(1);
   const view = viewFor(positions);
-  const highlight = !searched && region.areas.length ? region : null;
-  moveTo(searched ? view : overview, highlight);
+  const highlight = (!searched || searching) && region.areas.length ? region : null;
+  moveTo(searched && !searching ? view : overview, highlight);
+}
+
+export function setMapSearching(active) {
+  searching = active;
+  workspace.classList.toggle('searching', active);
+  scanProgress = 0;
+  draw();
+  syncDrift();
 }

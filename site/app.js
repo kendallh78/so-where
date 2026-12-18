@@ -1,4 +1,4 @@
-import { showRoute, transportIcons } from './map.js';
+import { setMapSearching, showRoute, transportIcons } from './map.js';
 
 const form = document.querySelector('#search');
 const prompt = document.querySelector('#prompt');
@@ -60,6 +60,7 @@ let preview = false;
 let thumbnailTimer;
 let verification;
 let lastSearch;
+let searchLoading = false;
 
 for (const [index, month] of months.entries()) input('month').add(new Option(month, index + 1, index === 0, index === 0));
 const dropdowns = [input('month'), input('bag')].map(createDropdown);
@@ -637,7 +638,36 @@ function emptyResults(title, message) {
   trips.replaceChildren(block);
 }
 
+function showLoading() {
+  searchLoading = true;
+  setMapSearching(true);
+  results = [];
+  renderResults();
+  resultsTitle.textContent = 'Somewhere, soon.';
+  scope.textContent = 'Comparing routes, dates and transport.';
+  const placeholders = Array.from({ length: 3 }, () => {
+    const card = node('div', null, 'trip');
+    const row = node('div', null, 'trip-card-header loading-card');
+    const details = node('div', null, 'loading-lines');
+    details.append(node('span', null, 'loading-shape loading-title'),
+      node('span', null, 'loading-shape loading-date'),
+      node('span', null, 'loading-shape loading-mode'));
+    row.append(node('div', null, 'loading-shape loading-photo'), details, node('div', null, 'loading-shape loading-price'));
+    card.setAttribute('aria-hidden', 'true');
+    card.append(row);
+    return card;
+  });
+  trips.replaceChildren(...placeholders);
+}
+
+function finishLoading() {
+  if (!searchLoading) return;
+  searchLoading = false;
+  setMapSearching(false);
+}
+
 function focusRegion() {
+  finishLoading();
   searchedRegion = null;
   note.textContent = '';
   if (!results.length) {
@@ -677,11 +707,14 @@ async function search() {
     tripRequest.open = false;
     submittedRegion = regionSelection().label;
     searchedRegion = submittedRegion;
-    scope.textContent = preview ? 'Finding sample itineraries…' : 'Checking fare history and booking options…';
-    if (!results.length) trips.replaceChildren();
-    selectTrip(selected);
+    showLoading();
+    if (!sampleApi && new URLSearchParams(window.location.search).has('preview-loading')) {
+      await new Promise(resolve => setTimeout(resolve, 6000));
+    }
+    if (searchedRegion !== submittedRegion) return;
     const result = await post('/api/search', options);
     if (searchedRegion !== submittedRegion) return;
+    finishLoading();
     lastSearch = options;
     results = result.trips;
     renderResults();
@@ -713,11 +746,13 @@ async function search() {
       return;
     }
     if (searchedRegion !== submittedRegion) return;
+    finishLoading();
     scope.textContent = 'Search unavailable';
     results = [];
     renderResults();
     emptyResults('Search unavailable', error.message);
   } finally {
+    finishLoading();
     trips.setAttribute('aria-busy', 'false');
     submit.disabled = false;
     applyButton.disabled = false;

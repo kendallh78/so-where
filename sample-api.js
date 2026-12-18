@@ -97,7 +97,7 @@ function nearbyAirports(primary, maxHours) {
 var modes = ["Flight", "Bus", "Train", "Ferry"];
 var minimumDealDiscount = 35;
 var months = "January February March April May June July August September October November December".split(" ");
-var clocks = Object.fromEntries(Object.entries(places).map(([code, [, , timeZone]]) => [code, new Intl.DateTimeFormat("sv-SE", { timeZone, dateStyle: "short", timeStyle: "short" })]));
+var clocks = /* @__PURE__ */ new Map();
 function today() {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: places.BOS[2] }).format(/* @__PURE__ */ new Date());
 }
@@ -108,7 +108,14 @@ function daysBetween(a, b) {
   return (Date.parse(b) - Date.parse(a)) / day;
 }
 function localTime(instant, code) {
-  return clocks[code].format(instant);
+  if (!clocks.has(code)) {
+    clocks.set(code, new Intl.DateTimeFormat("sv-SE", {
+      timeZone: places[code][2],
+      dateStyle: "short",
+      timeStyle: "short"
+    }));
+  }
+  return clocks.get(code).format(instant);
 }
 function utcTime(local, code) {
   const target = Date.parse(local.replace(" ", "T") + "Z");

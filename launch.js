@@ -1,7 +1,10 @@
-import { mapCenter, mapDots, overviewFrame } from './launch-art.js';
+import { mapCenter, mapDots, mapWidth, overviewFrame } from './launch-art.js';
 
 const lime = '#d4f876';
 const markers = [[525, 316], [884, 357], [1560, 423]];
+const mapHeight = 900;
+const waveWindow = .32;
+const glowThreshold = .025;
 
 function ease(value) {
   const progress = Math.max(0, Math.min(1, value));
@@ -19,6 +22,61 @@ function drawLabel(ctx, text, x, y, progress) {
   ctx.fillStyle = '#f7f7e9';
   ctx.fillText(text, x, y + 22 * (1 - progress));
   ctx.restore();
+}
+
+function addDot(batches, { x, y }, radius, opacity, color) {
+  radius = Math.round(radius * 10) / 10;
+  opacity = Math.round(opacity * 64) / 64;
+  if (!opacity) return;
+  const key = `${color}/${radius}/${opacity}`;
+  if (!batches.has(key)) batches.set(key, { path: new Path2D(), color, opacity });
+  const { path } = batches.get(key);
+  path.moveTo(x + radius, y);
+  path.arc(x, y, radius, 0, 2 * Math.PI);
+}
+
+function fillDots(ctx, batches) {
+  for (const { path, color, opacity } of batches.values()) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = opacity;
+    ctx.fill(path);
+  }
+}
+
+function prepareMap(density) {
+  const base = document.createElement('canvas');
+  const reveal = document.createElement('canvas');
+  for (const layer of [base, reveal]) {
+    layer.width = Math.round(mapWidth * density);
+    layer.height = Math.round(mapHeight * density);
+  }
+  const baseCtx = base.getContext('2d');
+  const revealCtx = reveal.getContext('2d');
+  if (!baseCtx || !revealCtx) return null;
+  for (const context of [baseCtx, revealCtx]) {
+    context.scale(density, density);
+  }
+
+  const waves = [];
+  const baseDots = new Map();
+  const revealDots = new Map();
+  for (const [x, y] of mapDots) {
+    const brightness = 1 - .84 * Math.exp(-(((x - 1000) / 600) ** 6 + ((y - 484) / 148) ** 4));
+    const dot = { x, y, brightness };
+    const opacity = .25 * brightness;
+    addDot(baseDots, dot, 3.6, opacity, '#8bc3a0');
+    // The second layer restores the dimmed dots as the wordmark moves away.
+    addDot(revealDots, dot, 3.6, (.25 - opacity) / (1 - opacity), '#8bc3a0');
+    for (const [index, [markerX, markerY]] of markers.entries()) {
+      const distance = Math.hypot(x - markerX, y - markerY);
+      const strength = Math.exp(-distance / 420);
+      if (strength >= glowThreshold) waves.push({ dot, start: .42 + index * .24 + distance / 800, strength });
+    }
+  }
+  fillDots(baseCtx, baseDots);
+  fillDots(revealCtx, revealDots);
+  waves.sort((a, b) => a.start - b.start);
+  return { base, reveal, waves };
 }
 
 function playLaunch() {
@@ -49,20 +107,18 @@ function playLaunch() {
   const whereWidth = ctx.measureText('where?').width;
   const startX = -(soWidth + whereWidth + 148) / 2;
   const ellipsisX = startX + soWidth + 17;
-  const dots = mapDots.map(([x, y]) => ({
-    x,
-    y,
-    // Dim the dots under the wordmark so the lettering stays legible.
-    brightness: 1 - .84 * Math.exp(-(((x - 1000) / 600) ** 6 + ((y - 484) / 148) ** 4)),
-    waves: markers.map(([markerX, markerY], index) => {
-      const distance = Math.hypot(x - markerX, y - markerY);
-      return { start: .42 + index * .24 + distance / 800, strength: Math.exp(-distance / 420) };
-    }),
-  }));
+  const bounds = workspace.getBoundingClientRect();
+  const layerDensity = Math.max(1, Math.min(2, overviewFrame(bounds.width, bounds.height).scale * window.devicePixelRatio));
+  const map = prepareMap(layerDensity);
+  if (!map) {
+    root.classList.remove('launch-pending');
+    return;
+  }
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
-  const start = performance.now();
+  let start;
   let animation;
+  let firstWave = 0;
 
   function stop() {
     cancelAnimationFrame(animation);
@@ -89,16 +145,32 @@ function playLaunch() {
     ctx.scale(mapScale, mapScale);
     ctx.translate(-mapCenter.x, -mapCenter.y);
 
-    for (const { x, y, brightness, waves } of dots) {
-      let glow = 0;
-      for (const wave of waves) {
-        glow = Math.max(glow, Math.exp(-50 * (time - wave.start) ** 2) * wave.strength);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(map.base, 0, 0, mapWidth, mapHeight);
+    if (handoff) {
+      ctx.globalAlpha = handoff;
+      ctx.drawImage(map.reveal, 0, 0, mapWidth, mapHeight);
+    }
+    while (firstWave < map.waves.length && map.waves[firstWave].start < time - waveWindow) firstWave++;
+    const glowing = new Map();
+    for (let index = firstWave; index < map.waves.length && map.waves[index].start <= time + waveWindow; index++) {
+      const { dot, start, strength } = map.waves[index];
+      const glow = Math.exp(-50 * (time - start) ** 2) * strength * (1 - handoff);
+      if (glow >= glowThreshold) glowing.set(dot, Math.max(glow, glowing.get(dot) ?? 0));
+    }
+    if (glowing.size) {
+      const erase = new Path2D();
+      const batches = new Map();
+      for (const [dot, glow] of glowing) {
+        erase.rect(dot.x - 4.5, dot.y - 4.5, 9, 9);
+        const opacity = (.25 + .57 * glow) * (dot.brightness + (1 - dot.brightness) * handoff);
+        addDot(batches, dot, 3.6 + 2 * glow, opacity, glow > .45 ? lime : '#8bc3a0');
       }
-      glow *= 1 - handoff;
-      ctx.globalAlpha = (.25 + .57 * glow) * (brightness + (1 - brightness) * handoff);
-      ctx.fillStyle = glow > .45 ? lime : '#8bc3a0';
-      drawCircle(ctx, x, y, 3.6 + 2 * glow);
-      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fill(erase);
+      ctx.globalCompositeOperation = 'source-over';
+      fillDots(ctx, batches);
     }
 
     markers.forEach(([x, y], index) => {
@@ -153,6 +225,7 @@ function playLaunch() {
   window.addEventListener('resize', resize, options);
   resize();
   intro.hidden = false;
+  start = performance.now();
   draw(start);
   root.classList.remove('launch-pending');
 }

@@ -31,8 +31,8 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const sampleApi = document.querySelector('meta[name="trip-data"]')?.content === 'sample'
   ? import('./sample-api.js') : null;
 const input = (name) => form.elements.namedItem(name);
-const months = Array.from({ length: 12 }, (_, index) =>
-  new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date(2027, index, 1)));
+const monthName = new Intl.DateTimeFormat('en-US', { month: 'long' });
+const months = Array.from({ length: 12 }, (_, index) => monthName.format(new Date(2027, index, 1)));
 const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const time = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });

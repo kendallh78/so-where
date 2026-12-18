@@ -493,13 +493,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--forest); flex:
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle, #a9ce9b60 1px, transparent 1.5px) 0 0 / 7px 7px, linear-gradient(140deg, #2e5a42, #12372d);
+  background: linear-gradient(transparent 55%, #051e19b3), var(--city-image) center / cover no-repeat, #12372d;
 }
-.trip-photo-image.has-photo {
-  background: linear-gradient(transparent 55%, #051e19b3), url('./destination-thumbnails.webp') no-repeat 0 50% / 300% auto;
-}
-.trip-photo-image[data-city="BCN"] { background-position: 0 0, 50% 50%; }
-.trip-photo-image[data-city="CDG"] { background-position: 0 0, 100% 50%; }
 .trip-photo-caption { overflow: hidden; font-size: .72rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
 .trip-photo svg { width: 16px; height: 16px; margin-left: auto; padding: 2px; border-radius: 50%; background: #0c2923c9; }
 .trip-heading { display: grid; min-width: 0; gap: 4px; padding-block: 6px; }

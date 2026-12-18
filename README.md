@@ -22,6 +22,12 @@ Select one or more broad regions or expand them to choose individual areas. **An
 
 The dotted world map stays full-width while you choose regions. Lime marks the selection and soft green dots identify nearby candidates with a supported connection. Search frames the supported gateways and opens the split results layout. Regional views use bundled public-domain [Natural Earth 1:110m country boundaries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). Routes connect the selected stops schematically.
 
+## Worldwide sample coverage
+
+The portfolio includes 48 destinations across all 14 subregions, with a local flight fare model based on approximate flight times and regional distances to supplement the original example fares. Illustrative monthly price factors allow comparison across departure windows. All of these fares, connections and schedules are illustrative. The planner evaluates the supported departure windows against that model, including specific months, three- and six-month windows, and Whenever. Ground transport examples are limited to the curated connections. Requests may return no results when the constraints are infeasible.
+
+Every catalog destination has a bundled AI-generated travel illustration. The trip thumbnails cycle through the selected stops without contacting an image service.
+
 ## Planned deal rules
 
 - A seller quote must be at least **35% below the recent average** from the provider’s price history for the itinerary. Use at least seven distinct observation dates in the preceding 90 days. When the provider supplies a typical range, the quote also has to be below its lower bound.

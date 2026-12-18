@@ -20,4 +20,5 @@ await build({
   outfile: join(destination, 'sample-api.js'),
 });
 await rm(join(destination, 'settings.json'), { force: true });
+await rm(join(destination, 'destination-thumbnails.webp'), { force: true });
 await writeFile(join(destination, '.nojekyll'), '');

@@ -279,6 +279,7 @@ export function criteria(input, now = today()) {
 }
 
 const flight = (price, hours, time = '13:00') => ({ mode: 'Flight', price, hours, time, sources: [] });
+const sampleFlightPriceFactors = [1, .96, .98, 1.02, 1.05, 1.09, 1.12, 1.10, .97, .94, .95, 1.08];
 const rail = 'https://www.sncf-connect.com/en-en/train/route/barcelona/paris';
 const coach = 'https://global.flixbus.com/bus-routes/bus-lisbon-barcelona';
 const ferrySchedule = 'https://telagaterminal.com/ferry-trips.html';
@@ -322,11 +323,24 @@ const regionalHours = {
 
 function legOptions(from, to, useCalendar) {
   const known = fares[`${from}-${to}`];
-  if (known || !useCalendar) return known ?? [];
+  if (known) return known;
   const sameRegion = airportRegion[from] === airportRegion[to] ? airportRegion[from] : null;
   const hours = from === 'BOS' ? places[to][4] : to === 'BOS' ? places[from][4] :
     regionalHours[sameRegion] ?? connectionHours[`${from}-${to}`];
   if (!hours) return [];
+  if (!useCalendar) {
+    const homeLeg = from === 'BOS' || to === 'BOS';
+    const radians = Math.PI / 180;
+    const [lon1, lat1] = places[from][3].map((value) => value * radians);
+    const [lon2, lat2] = places[to][3].map((value) => value * radians);
+    const arc = Math.sin((lat2 - lat1) / 2) ** 2 +
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2;
+    const distance = 12_742 * Math.asin(Math.min(1, Math.sqrt(arc)));
+    const estimate = homeLeg ? hours : Math.max(1.5, Math.round((1.5 + distance / 750) * 2) / 2);
+    const price = Math.round((homeLeg ? 110 + 23 * estimate : 45 + 20 * estimate) / 5) * 5;
+    // The bundled fare model provides synthetic connection estimates across the whole catalog.
+    return [flight(price, estimate, from === 'BOS' ? '18:00' : '10:00')];
+  }
   // shortcut: approximate flight blocks seed calendar dates; exact seller results validate the schedule.
   return [{ mode: 'Flight', hours, time: from === 'BOS' ? '18:00' : '10:00', sources: [] }];
 }
@@ -363,7 +377,9 @@ function* schedules(route, request, date, calendars, index = 0, legs = []) {
     for (const option of options) {
       if (!request.modes.includes(option.mode) || option.hours > request.maxHours) continue;
       if (option.mode === 'Ferry' && (departure < '2026-11-01' || departure > '2027-04-15')) continue;
-      const price = calendars ? calendars.get(pair)?.get(departure) : option.price;
+      const factor = sampleFlightPriceFactors[Number(departure.slice(5, 7)) - 1];
+      const price = calendars ? calendars.get(pair)?.get(departure) :
+        option.mode === 'Flight' ? Math.round(option.price * factor) : option.price;
       if (price === undefined) continue;
       const depart = `${departure} ${option.time}`;
       const arrive = localTime(utcTime(depart, from) + option.hours * 3_600_000, to);
@@ -398,7 +414,7 @@ export function* countryLoops(request, useCalendar = false) {
   }
   for (const areas of groups) {
     const primary = new Set(areas.flatMap((name) => regions[name]));
-    const nearby = request.nearby && useCalendar && request.modes.includes('Flight') ? nearbyAirports(primary, request.maxHours) : [];
+    const nearby = request.nearby && request.modes.includes('Flight') ? nearbyAirports(primary, request.maxHours) : [];
     const choices = [...new Set([...primary, ...nearby])];
     if (choices.length < request.countries || request.included.some((code) => !choices.includes(code))) continue;
     function* visit(route, hours, extended) {
@@ -437,6 +453,7 @@ export function plan(request, { routes, calendars } = {}) {
       for (const trip of schedules(route, request, date, calendars)) {
         const key = route.join('-') + ' ' + trip.legs.map((leg) => leg.mode).join('-');
         const total = trip.legs.reduce((sum, leg) => sum + leg.price, 0);
+        if (!calendars && request.budget !== null && total > request.budget) continue;
         const previous = candidates.get(key);
         if (!previous || total < previous.total || (total === previous.total &&
           Math.abs(trip.nights - request.duration) < Math.abs(previous.nights - request.duration))) {

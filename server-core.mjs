@@ -9,7 +9,8 @@ export const siteFiles = {
   '/launch-art.js': ['launch-art.js', 'text/javascript'],
   '/world.json': ['world.json', 'application/json'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
-  '/destination-thumbnails.webp': ['destination-thumbnails.webp', 'image/webp'],
+  ...Object.fromEntries(Object.keys(sampleSettings.places).filter(code => code !== 'BOS').map(code =>
+    [`/destinations/${code}.webp`, [`destinations/${code}.webp`, 'image/webp']])),
 };
 
 function json(status, data) {

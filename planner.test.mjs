@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { countryLoops, criteria, evaluateDeal, interpret, matchesDestinationNights, places, plan, qualifyingDeals, regionGroups, regions, shift, utcTime } from './planner.mjs';
 import { liveTrips, quoteTrip, serpSearch } from './serpapi.mjs';
+import { sampleSearch } from './sample-trips.mjs';
+import { siteFiles } from './server-core.mjs';
 
 const now = '2026-12-14';
 
@@ -209,7 +212,7 @@ test('every region has eligible routes and map coordinates', () => {
   assert.throws(() => criteria({ region: 'Australia & New Zealand', countries: 3 }, now), /supports two countries/);
 });
 
-test('regional prompts seed live searches without creating sample fares', async () => {
+test('regional prompts produce labeled sample fares and still require actual live quotes', async () => {
   for (const [phrase, region] of [
     ['Central America', 'Central America'],
     ['Top of South America', 'South America'],
@@ -221,7 +224,8 @@ test('regional prompts seed live searches without creating sample fares', async 
     const request = criteria(interpret(`Two weeks in ${phrase}`), now);
     assert.equal(request.region, region);
     assert.ok([...countryLoops(request, true)].length);
-    assert.deepEqual(plan(request), []);
+    const examples = plan(request);
+    assert.ok(examples.length && examples.every(trip => trip.status === 'sample'));
     const calls = [];
     const result = await liveTrips(request, (parameters) => {
       calls.push(parameters);
@@ -232,6 +236,42 @@ test('regional prompts seed live searches without creating sample fares', async 
     const airfields = ['BOS', ...request.selectedAreas.flatMap((area) => regions[area])];
     assert.ok(calls.length && calls.every((call) => call.engine === 'google_flights_calendar' &&
       airfields.includes(call.departure_id) && airfields.includes(call.arrival_id)));
+  }
+});
+
+test('the public sample planner covers every catalog city and departure option across all regions', () => {
+  const dates = [...Array.from({ length: 13 }, (_, month) => ({ month })),
+    { monthsAhead: 3 }, { monthsAhead: 6 }];
+  for (const [region, codes] of Object.entries(regions)) {
+    const base = { selectedRegions: [region], countries: [2, 3], duration: 14 };
+    for (const window of dates) {
+      const { trips, options } = sampleSearch({ ...base, ...window }, now);
+      assert.ok(trips.length, `${region} ${JSON.stringify(window)}`);
+      for (const trip of trips) {
+        assert.equal(trip.status, 'sample');
+        assert.equal(trip.route[0], 'BOS');
+        assert.equal(trip.route.at(-1), 'BOS');
+        const departure = trip.legs[0].depart.slice(0, 10);
+        assert.ok(departure >= options.start && departure <= options.end);
+      }
+    }
+    for (const code of codes) {
+      const { trips } = sampleSearch({ ...base, included: [code], month: 1 }, now);
+      assert.ok(trips.some(trip => trip.route.includes(code)), code);
+    }
+  }
+});
+
+test('sample flight prices vary by month and every catalog city has a bundled thumbnail', async () => {
+  const base = { selectedRegions: ['North America'], nearby: false, countries: 2, duration: 14, modes: ['Flight'] };
+  const january = sampleSearch({ ...base, month: 1 }, now).trips[0];
+  const july = sampleSearch({ ...base, month: 7 }, now).trips[0];
+  assert.ok(july.total > january.total);
+  for (const code of Object.keys(places).filter(code => code !== 'BOS')) {
+    const [path, type] = siteFiles[`/destinations/${code}.webp`];
+    assert.equal(type, 'image/webp');
+    const file = await readFile(new URL(`./site/${path}`, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP', code);
   }
 });
 

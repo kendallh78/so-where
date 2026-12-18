@@ -28,7 +28,6 @@ const mapSummary = document.querySelector('#map-summary');
 const mapRoute = document.querySelector('#map-route');
 const mapTotal = document.querySelector('#map-total');
 const requestLabel = document.querySelector('#trip-request-label');
-const destinationPhotos = ['LIS', 'BCN', 'CDG'];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const sampleApi = document.querySelector('meta[name="trip-data"]')?.content === 'sample'
   ? import('./sample-api.js') : null;
@@ -521,8 +520,7 @@ function destinationThumbnail(route) {
   function showStop() {
     const code = route[index];
     const city = places[code][0];
-    visual.dataset.city = code;
-    visual.classList.toggle('has-photo', destinationPhotos.includes(code));
+    visual.style.setProperty('--city-image', `url("./destinations/${code}.webp")`);
     caption.textContent = city;
     button.setAttribute('aria-label', `${city}, stop ${index + 1} of ${route.length}. Show next destination`);
   }
@@ -692,7 +690,7 @@ async function search() {
     const resultCount = results.length ? `${routes} · ${optionsCount}` : '';
     if (result.reason === 'preview') {
       scope.textContent = resultCount ? `${resultCount} · Sample fares` : 'Sample fares';
-      if (!results.length) emptyResults('No sample trips for these filters', 'Try Anywhere or a lower country count.');
+      if (!results.length) emptyResults('No sample trips for these filters', 'Try a broader region, fewer countries, or more flexible filters.');
       return;
     }
     const checked = result.window &&

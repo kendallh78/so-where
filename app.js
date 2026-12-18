@@ -398,7 +398,9 @@ function itinerary(trip) {
     legs.append(item);
   }
   if (trip.status === 'sample') {
-    const items = [legs, node('p', 'Sample times and prices.', 'trip-summary')];
+    const baggageFee = trip.legs.reduce((total, leg) => total + (leg.baggageFee ?? 0), 0);
+    const priceNote = baggageFee ? `Sample prices include ${money.format(baggageFee)} in baggage fees.` : 'Sample times and prices.';
+    const items = [legs, node('p', priceNote, 'trip-summary')];
     if (verification && trip.legs.length + 1 <= verification.perCheck && trip.legs.every(({ mode }) => mode === 'Flight')) {
       const form = node('div', null, 'booking');
       const button = node('button', 'Check current prices', 'primary');

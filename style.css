@@ -66,7 +66,19 @@ svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width:
 }
 .brand { display: inline-flex; align-items: center; gap: clamp(12px, 1.8vw, 26px); min-height: 44px; color: var(--paper); text-decoration: none; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 .brand-name { font-size: clamp(1.65rem, 3.4vw, 2.8rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; white-space: nowrap; }
-.brand-name > span { color: var(--lime); }
+.brand-dots { color: var(--lime); letter-spacing: -.018em; }
+.brand-dots > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .brand:is(:hover, :focus-visible) .brand-dots > span {
+    animation: brand-dot-hop .46s ease-in-out var(--hop-delay, 0s) 1 both;
+  }
+  .brand-dots > span:nth-child(2) { --hop-delay: .075s; }
+  .brand-dots > span:nth-child(3) { --hop-delay: .15s; }
+}
+@keyframes brand-dot-hop {
+  0%, 100% { transform: translateY(0); }
+  48% { transform: translateY(-.2em); }
+}
 .brand-tagline { padding-left: clamp(12px, 1.8vw, 26px); border-left: 1px solid #f7f5ea85; color: var(--paper); font-size: 1rem; line-height: 1.9; white-space: nowrap; }
 .source { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: #dfebdf; font-size: .85rem; font-weight: 650; }
 .source::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }

@@ -22,14 +22,21 @@ function drawLabel(ctx, text, x, y, progress) {
 }
 
 function playLaunch() {
+  const root = document.documentElement;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (motion.matches || performance.now() > 700) return;
+  if (motion.matches || !root.classList.contains('launch-pending')) {
+    root.classList.remove('launch-pending');
+    return;
+  }
 
   const intro = document.querySelector('#launch-intro');
   const canvas = document.querySelector('#launch-canvas');
   const workspace = document.querySelector('.workspace');
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) {
+    root.classList.remove('launch-pending');
+    return;
+  }
 
   const branding = document.querySelector('.brand');
   const fontFamily = getComputedStyle(branding).fontFamily;
@@ -147,6 +154,7 @@ function playLaunch() {
   resize();
   intro.hidden = false;
   draw(start);
+  root.classList.remove('launch-pending');
 }
 
 playLaunch();

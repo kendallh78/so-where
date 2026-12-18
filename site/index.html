@@ -8,6 +8,23 @@
   <meta name="description" content="Compare flexible flights, trains, buses, and ferries for a multi-country trip that gets you home.">
   <meta name="theme-color" content="#0c2923">
   <title>So, Where?</title>
+  <style>
+    html { background: #0c2923; }
+    html.launch-pending::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 21;
+      background: #0c2923;
+    }
+  </style>
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const root = document.documentElement;
+      root.classList.add('launch-pending');
+      setTimeout(() => root.classList.remove('launch-pending'), 2000);
+    }
+  </script>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" type="module"></script>

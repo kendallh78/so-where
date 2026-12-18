@@ -280,6 +280,8 @@ export function criteria(input, now = today()) {
 
 const flight = (price, hours, time = '13:00') => ({ mode: 'Flight', price, hours, time, sources: [] });
 const sampleFlightPriceFactors = [1, .96, .98, 1.02, 1.05, 1.09, 1.12, 1.10, .97, .94, .95, 1.08];
+const sampleWeekdayFactors = [1.06, 1.01, .97, .95, .99, 1.07, 1.04];
+const sampleBagFees = { none: 0, 'carry-on': 25, checked: 45 };
 const rail = 'https://www.sncf-connect.com/en-en/train/route/barcelona/paris';
 const coach = 'https://global.flixbus.com/bus-routes/bus-lisbon-barcelona';
 const ferrySchedule = 'https://telagaterminal.com/ferry-trips.html';
@@ -372,14 +374,29 @@ function* schedules(route, request, date, calendars, index = 0, legs = []) {
   // shortcut: try a small set of stay lengths until calendar coverage supports a wider search.
   const stay = Math.max(request.minStay, Math.floor((request.duration - 2) / (route.length - 2)));
   const stays = index ? [...new Set([request.minStay, stay, stay + 1, stay + 2])] : [0];
+  if (!calendars && index === route.length - 2) {
+    const flight = options[0];
+    const returnDate = localTime(utcTime(`${date} ${flight.time}`, from) + flight.hours * 3_600_000, to).slice(0, 10);
+    const elapsed = daysBetween(legs[0].depart.slice(0, 10), returnDate);
+    const remaining = request.duration - elapsed;
+    if (remaining >= request.minStay && !stays.includes(remaining)) stays.push(remaining);
+  }
   for (const nights of stays) {
     const departure = shift(date, nights);
     for (const option of options) {
       if (!request.modes.includes(option.mode) || option.hours > request.maxHours) continue;
       if (option.mode === 'Ferry' && (departure < '2026-11-01' || departure > '2027-04-15')) continue;
-      const factor = sampleFlightPriceFactors[Number(departure.slice(5, 7)) - 1];
-      const price = calendars ? calendars.get(pair)?.get(departure) :
-        option.mode === 'Flight' ? Math.round(option.price * factor) : option.price;
+      let price = calendars ? calendars.get(pair)?.get(departure) : option.price;
+      let baggageFee = 0;
+      if (!calendars && option.mode === 'Flight') {
+        const instant = new Date(departure);
+        const monthFactor = sampleFlightPriceFactors[instant.getUTCMonth()];
+        const weekdayFactor = sampleWeekdayFactors[instant.getUTCDay()];
+        const dailyFactor = 1 + ((Number(instant) / day + option.price) % 13 - 6) / 100;
+        const bagFee = sampleBagFees[request.bag];
+        baggageFee = bagFee ? bagFee + (option.hours >= 6 ? 15 : 0) : 0;
+        price = Math.round(option.price * monthFactor * weekdayFactor * dailyFactor) + baggageFee;
+      }
       if (price === undefined) continue;
       const depart = `${departure} ${option.time}`;
       const arrive = localTime(utcTime(depart, from) + option.hours * 3_600_000, to);
@@ -391,7 +408,7 @@ function* schedules(route, request, date, calendars, index = 0, legs = []) {
       if (!request.overnight && index > 0 && index < route.length - 2 && departure !== arrival) continue;
       yield* schedules(route, request, arrival, calendars, index + 1, [...legs, {
         from, to, mode: option.mode, depart, arrive, hours: option.hours, via: option.via,
-        price, sources: option.sources,
+        price, sources: option.sources, ...(baggageFee ? { baggageFee } : {}),
       }]);
     }
   }
@@ -455,8 +472,11 @@ export function plan(request, { routes, calendars } = {}) {
         const total = trip.legs.reduce((sum, leg) => sum + leg.price, 0);
         if (!calendars && request.budget !== null && total > request.budget) continue;
         const previous = candidates.get(key);
-        if (!previous || total < previous.total || (total === previous.total &&
-          Math.abs(trip.nights - request.duration) < Math.abs(previous.nights - request.duration))) {
+        const priceDifference = previous ? total - previous.total : 0;
+        const nightsDifference = previous
+          ? Math.abs(trip.nights - request.duration) - Math.abs(previous.nights - request.duration) : 0;
+        const rank = calendars ? priceDifference || nightsDifference : nightsDifference || priceDifference;
+        if (!previous || rank < 0) {
           candidates.set(key, { ...trip, route, extended, total, currency: 'USD', status: calendars ? 'estimate' : 'sample' });
         }
       }

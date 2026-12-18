@@ -24,7 +24,7 @@ The dotted world map stays full-width while you choose regions. Lime marks the s
 
 ## Worldwide sample coverage
 
-The portfolio includes 48 destinations across all 14 subregions, with a local flight fare model based on approximate flight times and regional distances to supplement the original example fares. Illustrative monthly price factors allow comparison across departure windows. All of these fares, connections and schedules are illustrative. The planner evaluates the supported departure windows against that model, including specific months, three- and six-month windows, and Whenever. Ground transport examples are limited to the curated connections. Requests may return no results when the constraints are infeasible.
+The portfolio includes 48 destinations across all 14 subregions, with a local flight fare model based on approximate flight times and regional distances to supplement the original example fares. Illustrative date-dependent price factors and per-flight baggage fees allow comparison across departure windows, trip lengths and bag selections. The sample planner favors the requested length when feasible and prices the resulting travel dates. All of these fares, connections and schedules are illustrative. The planner evaluates the supported departure windows against that model, including specific months, three- and six-month windows, and Whenever. Ground transport examples are limited to the curated connections. Requests may return no results when the constraints are infeasible.
 
 Every catalog destination has a bundled AI-generated travel illustration. The trip thumbnails cycle through the selected stops without contacting an image service.
 

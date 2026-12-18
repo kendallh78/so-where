@@ -275,6 +275,22 @@ test('sample flight prices vary by month and every catalog city has a bundled th
   }
 });
 
+test('sample baggage selections and requested nights affect the quoted trip total', () => {
+  const base = { region: 'Caribbean', countries: 2, month: 1, duration: 14, modes: ['Flight'] };
+  const unpacked = sampleSearch(base, now).trips[0];
+  const carryOn = sampleSearch({ ...base, bag: 'carry-on' }, now).trips[0];
+  const checked = sampleSearch({ ...base, bag: 'checked' }, now).trips[0];
+  assert.ok(unpacked.total < carryOn.total && carryOn.total < checked.total);
+  assert.equal(carryOn.total - unpacked.total, carryOn.legs.reduce((sum, leg) => sum + leg.baggageFee, 0));
+  assert.equal(checked.total - unpacked.total, checked.legs.reduce((sum, leg) => sum + leg.baggageFee, 0));
+  const longer = sampleSearch({ ...base, duration: 15 }, now).trips[0];
+  assert.equal(unpacked.nights, 14);
+  assert.equal(longer.nights, 15);
+  assert.notEqual(longer.total, unpacked.total);
+  const pacific = sampleSearch({ ...base, region: 'Pacific Islands' }, now).trips[0];
+  assert.equal(pacific.nights, 14);
+});
+
 test('flexible regional loops use supported links and explicit selections use their union', () => {
   const corridor = (options) => [...countryLoops(criteria(options, now), true)]
     .find(({ route }) => ['LIS', 'BCN', 'CMN'].every((code) => route.includes(code)));

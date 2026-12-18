@@ -123,6 +123,33 @@ function unwrap(lon, center) {
   return center + (((lon - center + 180) % 360 + 360) % 360) - 180;
 }
 
+function clipLine(start, end, width, height) {
+  const delta = end.map((value, i) => value - start[i]);
+  let enter = 0;
+  let exit = 1;
+  for (const [i, limit] of [width, height].entries()) {
+    if (delta[i] === 0) {
+      if (start[i] < 0 || start[i] > limit) return null;
+      continue;
+    }
+    const first = -start[i] / delta[i];
+    const last = (limit - start[i]) / delta[i];
+    enter = Math.max(enter, Math.min(first, last));
+    exit = Math.min(exit, Math.max(first, last));
+    if (enter > exit) return null;
+  }
+  return [enter, exit].map(t => start.map((value, i) => value + t * delta[i]));
+}
+
+function gatewayLabel(message, [x, y], width, height) {
+  ctx.font = '650 13px system-ui, sans-serif';
+  const size = ctx.measureText(message).width + 19;
+  const row = Math.max(20, Math.min(height - 100, y < 25 ? y + 22 : y - 20));
+  const available = row < 105 ? Math.max(size + 12, width - 66) : width;
+  const left = Math.max(6, Math.min(x - size / 2, available - size - 6));
+  return { message, left, row, size };
+}
+
 function smooth(value) {
   const progress = Math.max(0, Math.min(1, value));
   return progress * progress * (3 - 2 * progress);
@@ -330,14 +357,36 @@ function draw() {
 
   const first = dots[0];
   const last = dots.at(-1);
-  const isWest = unwrap(places.BOS[3][0], centerLon) < centerLon;
-  const inbound = [isWest ? -6 : width + 6, Math.min(height * .65, height - 100)];
-  const outbound = [isWest ? -6 : width + 6, Math.max(52, height * .17)];
-  legLine(inbound, first, 'Flight', true);
-  legLine(last, outbound, 'Flight', true);
+  const [homeLon, homeLat] = places.BOS[3];
+  const homeAt = ([lon]) => [projectX(unwrap(homeLon, unwrap(lon, centerLon))), projectY(homeLat)];
+  const inbound = clipLine(homeAt(stops[0]), first, width, height);
+  const outbound = clipLine(last, homeAt(stops.at(-1)), width, height);
+  if (inbound) legLine(...inbound, 'Flight', true);
+  if (outbound) legLine(...outbound, 'Flight', true);
   for (let i = 1; i < dots.length; i++) legLine(dots[i - 1], dots[i], trip.legs[i].mode);
-  badge('From Boston', isWest ? 16 : width - 117, inbound[1] - 24, width);
-  badge('To Boston', isWest ? 16 : width - 100, outbound[1] - 20, width);
+
+  const homePoints = [inbound?.[0], outbound?.[1]];
+  const labels = homePoints.flatMap((point, i) => point
+    ? [gatewayLabel(i ? 'To Boston' : 'From Boston', point, width, height)] : []);
+  if (labels.length === 2) {
+    const [a, b] = labels;
+    if (Math.abs(a.row - b.row) < 29 && a.left < b.left + b.size + 4 && b.left < a.left + a.size + 4) {
+      const midpoint = homePoints[0].map((value, i) => (value + homePoints[1][i]) / 2);
+      labels.splice(0, 2, gatewayLabel('Boston', midpoint, width, height));
+    }
+  }
+  for (const { message, left, row } of labels) badge(message, left, row, width);
+  for (const point of homePoints) {
+    if (!point || point[0] < 8 || point[0] > width - 8 || point[1] < 8 || point[1] > height - 8) continue;
+    ctx.beginPath();
+    ctx.arc(...point, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#0c2923';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = lime;
+    ctx.stroke();
+    break;
+  }
 
   for (const [i, [x, y]] of dots.entries()) {
     if (x < -16 || x > width + 16 || y < -16 || y > height + 16) continue;

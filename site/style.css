@@ -684,7 +684,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--forest); flex:
 .map-price { display: flex; align-items: center; justify-content: end; gap: 8px; padding-left: 10px; border-left: 1px solid #a1b9a273; }
 .map-price span { color: #dfebdf; font-size: .72rem; font-weight: 600; white-space: nowrap; }
 .map-price strong { color: var(--lime); font-size: 1.12rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.map-credit { position: absolute; right: 10px; bottom: 4px; display: flex; align-items: center; min-height: 21px; padding-inline: 5px; border-radius: 4px; background: #0c2923de; color: #dfebdf; font-size: .67rem; }
 .region-legend { position: absolute; bottom: 85px; left: var(--gutter); display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 8px; border-radius: 8px; background: #0c2923de; color: var(--paper); font-size: .75rem; pointer-events: none; }
 .region-legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--lime); }
 .region-legend span + span::before { background: #97cda5; }

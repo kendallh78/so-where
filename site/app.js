@@ -63,7 +63,8 @@ let searchLoading = false;
 
 for (const [index, month] of months.entries()) input('month').add(new Option(month, index + 1, index === 0, index === 0));
 const dropdowns = [input('month'), input('bag')].map(createDropdown);
-const toolbarPanels = [filters, regionPicker, countryPicker, ...dropdowns.map(({ picker }) => picker)];
+const sortDropdown = createDropdown(sort);
+const toolbarPanels = [filters, regionPicker, countryPicker, ...dropdowns.map(({ picker }) => picker), sortDropdown.picker];
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -92,10 +93,14 @@ function createDropdown(select) {
     value.textContent = select.selectedOptions[0].label;
     trigger.setAttribute('aria-label', `${name}: ${value.textContent}`);
     trigger.title = value.textContent;
+    trigger.setAttribute('aria-disabled', select.disabled);
+    trigger.tabIndex = select.disabled ? -1 : 0;
+    if (select.disabled) picker.open = false;
     for (const option of options) {
       const selected = option.value === select.value;
       option.setAttribute('aria-selected', selected);
       option.tabIndex = selected ? 0 : -1;
+      option.disabled = select.disabled;
     }
   }
   function close() {
@@ -106,14 +111,18 @@ function createDropdown(select) {
   menu.append(...options);
   picker.append(trigger, menu);
   select.after(picker);
-  select.closest('.search-field').classList.add('dropdown-field');
+  select.closest('.search-field')?.classList.add('dropdown-field');
   select.hidden = true;
   sync();
   select.addEventListener('change', sync);
   caption.addEventListener('click', (event) => {
     event.preventDefault();
+    if (select.disabled) return;
     if (picker.open) close();
     else picker.open = true;
+  });
+  trigger.addEventListener('click', (event) => {
+    if (select.disabled) event.preventDefault();
   });
   picker.addEventListener('toggle', () => {
     if (picker.open) options[select.selectedIndex].focus();
@@ -131,6 +140,7 @@ function createDropdown(select) {
     close();
   });
   picker.addEventListener('keydown', (event) => {
+    if (select.disabled) return;
     if (event.key === 'Escape' && picker.open) {
       event.preventDefault();
       close();
@@ -641,6 +651,7 @@ function renderResults(preferred) {
   resultsTitle.textContent = ordered.length ? 'Here’s what’s out there.' : 'Standout deals';
   trips.replaceChildren(...groups.map(({ card }) => card));
   sort.disabled = !ordered.length;
+  sortDropdown.sync();
   selectTrip(ordered.includes(preferred) ? preferred : ordered[0] ?? null);
 }
 

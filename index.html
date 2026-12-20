@@ -237,12 +237,34 @@
       <div class="results">
         <div class="results-head">
           <h2 id="results-title">Standout deals</h2>
-          <label class="sort-label"><span class="sr-only">Sort trips</span>
+          <div class="sort-label"><label class="sr-only" for="sort">Sort trips</label>
             <select id="sort"><option value="price">Lowest price</option><option value="time">Shortest travel time</option></select>
-          </label>
+          </div>
         </div>
         <p id="scope" aria-live="polite">Checking fare access…</p>
         <div id="trips" class="trips" aria-busy="true"></div>
+        <div id="alternative-links" class="alternative-links" hidden>
+          <span id="alternative-revision" hidden></span>
+          <button id="undo-alternative" type="button" hidden>Undo change</button>
+          <button id="ask-alternative" type="button" hidden>Ask about this trip</button>
+        </div>
+        <details id="what-if" class="what-if" open hidden>
+          <summary class="what-if-heading">
+            <svg class="what-if-sparkle" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0c1.6 8 4 10.4 12 12-8 1.6-10.4 4-12 12C10.4 16 8 13.6 0 12 8 10.4 10.4 8 12 0Z"/></svg>
+            <span>What if…</span>
+            <svg class="what-if-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="what-if-body">
+            <p id="alternative-status" class="alternative-status" role="status"></p>
+            <div id="alternative-options" class="alternative-options"></div>
+            <div id="alternative-comparison" class="alternative-comparison" hidden></div>
+            <form id="alternative-form" class="alternative-form">
+              <label class="sr-only" for="alternative-question">Ask about this trip</label>
+              <input id="alternative-question" maxlength="300" placeholder="Ask about this trip…" required>
+              <button type="submit" aria-label="Investigate alternative"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+            </form>
+          </div>
+        </details>
         <footer>Sample fares and schedules · AI-generated destination illustrations</footer>
       </div>
       <div class="map-panel">

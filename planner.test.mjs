@@ -276,7 +276,7 @@ test('sample flight prices vary by month and every catalog city has a bundled th
 });
 
 test('sample baggage selections and requested nights affect the quoted trip total', () => {
-  const base = { region: 'Caribbean', countries: 2, month: 1, duration: 14, modes: ['Flight'] };
+  const base = { region: 'Caribbean', countries: 2, month: 1, duration: 14, flex: 0, modes: ['Flight'] };
   const unpacked = sampleSearch(base, now).trips[0];
   const carryOn = sampleSearch({ ...base, bag: 'carry-on' }, now).trips[0];
   const checked = sampleSearch({ ...base, bag: 'checked' }, now).trips[0];

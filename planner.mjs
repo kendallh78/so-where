@@ -372,35 +372,19 @@ function* schedules(route, request, date, calendars, index = 0, legs = []) {
   const from = route[index];
   const to = route[index + 1];
   const pair = `${from}-${to}`;
-  const options = legOptions(from, to, Boolean(calendars));
+  const options = legOptions(from, to, true);
   if (!options.length) return;
 
   // shortcut: try a small set of stay lengths until calendar coverage supports a wider search.
   const stay = Math.max(request.minStay, Math.floor((request.duration - 2) / (route.length - 2)));
   const stays = index ? [...new Set([request.minStay, stay, stay + 1, stay + 2])] : [0];
-  if (!calendars && index === route.length - 2) {
-    const flight = options[0];
-    const returnDate = localTime(utcTime(`${date} ${flight.time}`, from) + flight.hours * 3_600_000, to).slice(0, 10);
-    const elapsed = daysBetween(legs[0].depart.slice(0, 10), returnDate);
-    const remaining = request.duration - elapsed;
-    if (remaining >= request.minStay && !stays.includes(remaining)) stays.push(remaining);
-  }
   for (const nights of stays) {
+    if (index && nights < request.minStay) continue;
     const departure = shift(date, nights);
     for (const option of options) {
       if (!request.modes.includes(option.mode) || option.hours > request.maxHours) continue;
       if (option.mode === 'Ferry' && (departure < '2026-11-01' || departure > '2027-04-15')) continue;
-      let price = calendars ? calendars.get(pair)?.get(departure) : option.price;
-      let baggageFee = 0;
-      if (!calendars && option.mode === 'Flight') {
-        const instant = new Date(departure);
-        const monthFactor = sampleFlightPriceFactors[instant.getUTCMonth()];
-        const weekdayFactor = sampleWeekdayFactors[instant.getUTCDay()];
-        const dailyFactor = 1 + ((Number(instant) / day + option.price) % 13 - 6) / 100;
-        const bagFee = sampleBagFees[request.bag];
-        baggageFee = bagFee ? bagFee + (option.hours >= 6 ? 15 : 0) : 0;
-        price = Math.round(option.price * monthFactor * weekdayFactor * dailyFactor) + baggageFee;
-      }
+      const price = calendars.get(pair)?.get(departure);
       if (price === undefined) continue;
       const depart = `${departure} ${option.time}`;
       const arrive = localTime(utcTime(depart, from) + option.hours * 3_600_000, to);
@@ -412,7 +396,7 @@ function* schedules(route, request, date, calendars, index = 0, legs = []) {
       if (!request.overnight && index > 0 && index < route.length - 2 && departure !== arrival) continue;
       yield* schedules(route, request, arrival, calendars, index + 1, [...legs, {
         from, to, mode: option.mode, depart, arrive, hours: option.hours, via: option.via,
-        price, sources: option.sources, ...(baggageFee ? { baggageFee } : {}),
+        price, sources: option.sources,
       }]);
     }
   }
@@ -462,31 +446,166 @@ export function* countryLoops(request, useCalendar = false) {
   }
 }
 
-export function plan(request, { routes, calendars } = {}) {
+// The sample fares are completely local. Evaluate every departure and feasible
+// stay length, keeping the cheapest partial schedule for equivalent future states.
+function planSample(request, routes, acceptTrip = () => true) {
+  const firstDay = Date.parse(request.start) / day;
+  const lastDay = Date.parse(request.end) / day;
+  const maxNights = request.duration + request.flex;
+  const minNights = request.duration - request.flex;
+  const deadline = request.deadline ? Date.parse(request.deadline) / day : Infinity;
+  const dateStrings = new Map();
+  const pairs = new Map();
+  const results = [];
+  const iso = value => {
+    if (!dateStrings.has(value)) dateStrings.set(value, new Date(value * day).toISOString().slice(0, 10));
+    return dateStrings.get(value);
+  };
+  function priceFor(option, date) {
+    if (option.mode !== 'Flight') return { price: option.price, baggageFee: 0 };
+    const instant = new Date(date * day);
+    const bag = sampleBagFees[request.bag];
+    const baggageFee = bag ? bag + (option.hours >= 6 ? 15 : 0) : 0;
+    const factor = sampleFlightPriceFactors[instant.getUTCMonth()] * sampleWeekdayFactors[instant.getUTCDay()] *
+      (1 + ((date + option.price) % 13 - 6) / 100);
+    return { price: Math.round(option.price * factor) + baggageFee, baggageFee };
+  }
+  function pair(from, to) {
+    const key = from + '-' + to;
+    if (!pairs.has(key)) {
+      const options = legOptions(from, to, false).filter(option => request.modes.includes(option.mode) && option.hours <= request.maxHours);
+      const lower = Math.min(...options.map(option => {
+        if (option.mode !== 'Flight') return option.price;
+        let best = Infinity;
+        for (let date = firstDay; date <= Math.min(lastDay + maxNights, deadline); date++) best = Math.min(best, priceFor(option, date).price);
+        return best;
+      }));
+      pairs.set(key, { from, to, options, lower, dates: new Map() });
+    }
+    return pairs.get(key);
+  }
+  function legsOn(connection, date) {
+    if (!connection.dates.has(date)) {
+      const departure = iso(date);
+      const legs = connection.options.flatMap(option => {
+        if (option.mode === 'Ferry' && (departure < '2026-11-01' || departure > '2027-04-15')) return [];
+        const depart = departure + ' ' + option.time;
+        const arrive = localTime(utcTime(depart, connection.from) + option.hours * 3_600_000, connection.to);
+        const arrivalDay = Date.parse(arrive.slice(0, 10)) / day;
+        const { price, baggageFee } = priceFor(option, date);
+        return [{ arrivalDay, leg: { from: connection.from, to: connection.to, mode: option.mode, depart, arrive,
+          hours: option.hours, via: option.via, price, sources: option.sources, ...(baggageFee ? { baggageFee } : {}) } }];
+      });
+      connection.dates.set(date, legs);
+    }
+    return connection.dates.get(date);
+  }
+  const ranked = Array.from(routes ?? countryLoops(request), entry => ({
+    ...entry, pairs: entry.route.slice(1).map((to, i) => pair(entry.route[i], to)),
+  })).map(entry => ({ ...entry, lower: entry.pairs.reduce((sum, connection) => sum + connection.lower, 0) }))
+    .filter(entry => Number.isFinite(entry.lower)).sort((a, b) => a.lower - b.lower);
+  const compare = (a, b) => a.total - b.total || Math.abs(a.nights - request.duration) - Math.abs(b.nights - request.duration);
+  for (const { route, extended, pairs: connections, lower } of ranked) {
+    const ceiling = Math.min(request.budget ?? Infinity, results.length === 5 ? results.at(-1).total : Infinity);
+    if (lower > ceiling) break;
+    const byMode = new Map();
+    const suffix = [0];
+    for (let i = connections.length - 1; i >= 0; i--) suffix.unshift(suffix[0] + connections[i].lower);
+    const mixed = request.selectedAreas.length && route.slice(1, -1).some(code => !request.selectedAreas.includes(airportRegion[code]));
+    for (let origin = firstDay; origin <= lastDay; origin++) {
+      const end = Math.min(origin + maxNights, deadline);
+      if (end < origin + minNights) continue;
+      let states = [{ arrival: origin, total: 0, modes: '', balance: 0, overnight: false, legs: [] }];
+      for (const [index, connection] of connections.entries()) {
+        const next = new Map();
+        const final = index === connections.length - 1;
+        for (const state of states) {
+          const start = index ? state.arrival + (request.stayNights?.[index - 1] ?? request.minStay) : origin;
+          const latest = index && !request.stayNights ? end - (connections.length - index - 1) * request.minStay : start;
+          for (let date = start; date <= latest; date++) {
+            const nights = date - state.arrival;
+            if (index && nights < request.minStay) continue;
+            for (const { leg, arrivalDay } of legsOn(connection, date)) {
+              if (request.legModes && leg.mode !== request.legModes[index]) continue;
+              const overnight = index > 0 && !final && date !== arrivalDay;
+              if (!request.overnight && overnight) continue;
+              if (arrivalDay + (connections.length - index - 1) * request.minStay > end) continue;
+              const total = state.total + leg.price;
+              if (total + suffix[index + 1] > ceiling) continue;
+              const balance = mixed ? state.balance + (request.selectedAreas.includes(airportRegion[leg.from]) ? nights : -nights) : 0;
+              const modeKey = state.modes + '/' + leg.mode;
+              const legs = [...state.legs, leg];
+              if (final) {
+                const length = arrivalDay - origin;
+                if (length < minNights || length > maxNights || (mixed && balance <= 0)) continue;
+                const candidate = { legs, nights: length, route, extended, total, currency: 'USD', status: 'sample' };
+                if (!acceptTrip(candidate)) continue;
+                const previous = byMode.get(modeKey);
+                if (!previous || compare(candidate, previous) < 0) byMode.set(modeKey, candidate);
+              } else {
+                const hasOvernight = state.overnight || overnight;
+                const key = [arrivalDay, modeKey, balance, hasOvernight].join('|');
+                const previous = next.get(key);
+                if (!previous || total < previous.total) next.set(key, { arrival: arrivalDay, total, modes: modeKey, balance, overnight: hasOvernight, legs });
+              }
+            }
+          }
+        }
+        states = [...next.values()];
+      }
+    }
+    results.push(...byMode.values());
+    results.sort(compare);
+    results.splice(5);
+  }
+  return results;
+}
+
+export function plan(request, { routes, calendars, acceptTrip } = {}) {
+  if (!calendars) return planSample(request, routes, acceptTrip);
   const candidates = new Map();
-  // shortcut: sample searches step by week; real calendars evaluate every departure in their narrower window.
-  const step = calendars ? 1 : 7;
+  const step = 1;
   const dates = [...new Set([request.start, request.end, ...Array.from({
     length: Math.floor(daysBetween(request.start, request.end) / step),
   }, (_, i) => shift(request.start, (i + 1) * step))])];
-  for (const { route, extended } of routes ?? countryLoops(request, Boolean(calendars))) {
+  for (const { route, extended } of routes ?? countryLoops(request, true)) {
     for (const date of dates) {
       for (const trip of schedules(route, request, date, calendars)) {
         const key = route.join('-') + ' ' + trip.legs.map((leg) => leg.mode).join('-');
         const total = trip.legs.reduce((sum, leg) => sum + leg.price, 0);
-        if (!calendars && request.budget !== null && total > request.budget) continue;
         const previous = candidates.get(key);
         const priceDifference = previous ? total - previous.total : 0;
         const nightsDifference = previous
           ? Math.abs(trip.nights - request.duration) - Math.abs(previous.nights - request.duration) : 0;
-        const rank = calendars ? priceDifference || nightsDifference : nightsDifference || priceDifference;
+        const rank = priceDifference || nightsDifference;
         if (!previous || rank < 0) {
-          candidates.set(key, { ...trip, route, extended, total, currency: 'USD', status: calendars ? 'estimate' : 'sample' });
+          candidates.set(key, { ...trip, route, extended, total, currency: 'USD', status: 'estimate' });
         }
       }
     }
   }
   return [...candidates.values()].sort((a, b) => a.total - b.total || a.nights - b.nights).slice(0, 5);
+}
+
+// Price a particular route on a particular day using the same constraints and
+// schedule search as the main planner. A counterfactual can change the count,
+// but must still satisfy geographic preferences and any required destinations.
+export function sampleRouteOptions(request, route, departure) {
+  const stops = route.slice(1, -1);
+  if (route[0] !== 'BOS' || route.at(-1) !== 'BOS' || stops.length !== request.countries ||
+    new Set(stops).size !== stops.length || stops.some(code => !airportRegion[code]) ||
+    request.included.some(code => !stops.includes(code)) ||
+    request.requiredRegions.some(name => !stops.some(code => areasFor([name]).includes(airportRegion[code]))) ||
+    departure < request.start || departure > request.end) return [];
+  const areas = request.selectedAreas.length ? [request.selectedAreas] : Object.keys(regions).map(name => [name]);
+  for (const group of areas) {
+    const primary = new Set(group.flatMap(name => regions[name]));
+    const outside = stops.filter(code => !primary.has(code));
+    if (outside.length && (!request.nearby || outside.length > 1 || !request.modes.includes('Flight') ||
+      !nearbyAirports(primary, request.maxHours).includes(outside[0]))) continue;
+    return plan({ ...request, start: departure, end: departure }, { routes: [{ route, extended: Boolean(outside.length) }] });
+  }
+  return [];
 }
 
 export function evaluateDeal(total, insights, now = today()) {

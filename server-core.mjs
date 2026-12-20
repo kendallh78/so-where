@@ -1,4 +1,4 @@
-import { interpret, sampleSearch, sampleSettings } from './sample-trips.mjs';
+import { exploreTrip, interpret, sampleSearch, sampleSettings } from './sample-trips.mjs';
 
 export const siteFiles = {
   '/': ['index.html', 'text/html'],
@@ -33,7 +33,7 @@ export function createTripApi({ verification } = {}) {
     if (method === 'GET' && route === '/api/settings') {
       return json(200, { ...sampleSettings, verification: verification?.limits });
     }
-    if (method !== 'POST' || !['/api/interpret', '/api/search', '/api/verify'].includes(route) ||
+    if (method !== 'POST' || !['/api/interpret', '/api/search', '/api/alternatives', '/api/verify'].includes(route) ||
       (route === '/api/verify' && !verification)) {
       return json(404, { error: 'Page unavailable.' });
     }
@@ -47,6 +47,7 @@ export function createTripApi({ verification } = {}) {
         return json(200, interpret(details.prompt));
       }
       if (route === '/api/search') return json(200, sampleSearch(details));
+      if (route === '/api/alternatives') return json(200, exploreTrip(details));
       const { trips, options } = sampleSearch(details.search);
       draft = trips.find((trip) => trip.legs.length + 1 <= verification.limits.perCheck &&
         trip.legs.every(({ mode }) => mode === 'Flight') &&

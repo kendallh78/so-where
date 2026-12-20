@@ -27,6 +27,16 @@ const sort = document.querySelector('#sort');
 const mapSummary = document.querySelector('#map-summary');
 const mapRoute = document.querySelector('#map-route');
 const mapTotal = document.querySelector('#map-total');
+const whatIf = document.querySelector('#what-if');
+const alternativeLinks = document.querySelector('#alternative-links');
+const alternativeRevision = document.querySelector('#alternative-revision');
+const askAlternative = document.querySelector('#ask-alternative');
+const alternativeForm = document.querySelector('#alternative-form');
+const alternativeQuestion = document.querySelector('#alternative-question');
+const alternativeStatus = document.querySelector('#alternative-status');
+const alternativeOptions = document.querySelector('#alternative-options');
+const alternativeComparison = document.querySelector('#alternative-comparison');
+const undoAlternative = document.querySelector('#undo-alternative');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const sampleApi = document.querySelector('meta[name="trip-data"]')?.content === 'sample'
   ? import('./sample-api.js') : null;
@@ -60,6 +70,11 @@ let thumbnailTimer;
 let verification;
 let lastSearch;
 let searchLoading = false;
+let alternativeTrip;
+let alternativeRun = 0;
+const alternativeContexts = new WeakMap();
+const alternativeParents = new WeakMap();
+const alternativeCache = new WeakMap();
 
 for (const [index, month] of months.entries()) input('month').add(new Option(month, index + 1, index === 0, index === 0));
 const dropdowns = [input('month'), input('bag')].map(createDropdown);
@@ -181,6 +196,7 @@ function link(label, href) {
 async function post(path, body) {
   if (sampleApi) {
     const api = await sampleApi;
+    if (path === '/api/alternatives') return api.exploreTrip(body);
     return path === '/api/interpret' ? api.interpret(body.prompt) : api.sampleSearch(body);
   }
   const response = await fetch(path, {
@@ -410,7 +426,7 @@ function itinerary(trip) {
     const baggageFee = trip.legs.reduce((total, leg) => total + (leg.baggageFee ?? 0), 0);
     const priceNote = baggageFee ? `Sample prices include ${money.format(baggageFee)} in baggage fees.` : 'Sample times and prices.';
     const items = [legs, node('p', priceNote, 'trip-summary')];
-    if (verification && trip.legs.length + 1 <= verification.perCheck && trip.legs.every(({ mode }) => mode === 'Flight')) {
+    if (verification && !alternativeParents.has(trip) && trip.legs.length + 1 <= verification.perCheck && trip.legs.every(({ mode }) => mode === 'Flight')) {
       const form = node('div', null, 'booking');
       const button = node('button', 'Check current prices', 'primary');
       const status = node('p', `Up to ${trip.legs.length + 1} fare requests · ${verification.perMonth} per month in private mode`, 'trip-summary');
@@ -502,6 +518,212 @@ function setPromptLayout(inline) {
   prompt.placeholder = inline ? 'Describe a new trip' : 'Two weeks in Europe in January';
 }
 
+function displayTripOnMap(trip, proposed = false) {
+  mapSummary.hidden = !trip;
+  if (trip) {
+    mapRoute.textContent = (proposed ? 'Preview · ' : '') + trip.route.map(code => places[code][0]).join(' → ');
+    mapTotal.textContent = money.format(trip.total);
+  }
+  const region = regionSelection();
+  const searched = searchedRegion === region.label;
+  regionLegend.hidden = searched || !region.areas.length;
+  regionLegend.lastElementChild.hidden = !region.nearby.length;
+  showRoute(trip, places, region, searched);
+}
+
+function impact(proposal) {
+  const { priceDelta, minutesDelta } = proposal;
+  const price = priceDelta < 0 ? `Save ${money.format(-priceDelta)}` : priceDelta > 0 ? `${money.format(priceDelta)} more` : 'Same price';
+  const time = minutesDelta < 0 ? `${formatTravel(-minutesDelta)} less travel` :
+    minutesDelta > 0 ? `${formatTravel(minutesDelta)} more travel` : 'Same travel time';
+  return `${price} · ${time}`;
+}
+
+function alternativeButton(text, action, className) {
+  const button = node('button', text, className);
+  button.type = 'button';
+  button.addEventListener('click', action);
+  return button;
+}
+
+function previewAlternative(proposal, trigger) {
+  if (!selected) return;
+  const current = selected;
+  const proposed = proposal.trip;
+  for (const button of alternativeOptions.querySelectorAll('.alternative-option')) button.setAttribute('aria-expanded', button === trigger);
+  displayTripOnMap(proposed, true);
+  const comparison = node('dl', null, 'alternative-metrics');
+  for (const [label, before, after] of [
+    ['Sample transport', money.format(current.total), money.format(proposed.total)],
+    ['Travel time', formatTravel(travelMinutes(current)), formatTravel(travelMinutes(proposed))],
+    ['Countries', current.route.length - 2, proposed.route.length - 2],
+    ['Nights away', current.nights, proposed.nights],
+    ['Departure', shortDate.format(new Date(current.legs[0].depart.slice(0, 10))), shortDate.format(new Date(proposed.legs[0].depart.slice(0, 10)))],
+    ['Return', shortDate.format(new Date(current.legs.at(-1).arrive.slice(0, 10))), shortDate.format(new Date(proposed.legs.at(-1).arrive.slice(0, 10)))],
+  ]) {
+    comparison.append(node('dt', label), node('dd', `${before} → ${after}`));
+  }
+  const route = proposed.legs.slice(1).map((leg, i) => {
+    const nights = (Date.parse(leg.depart.slice(0, 10)) - Date.parse(proposed.legs[i].arrive.slice(0, 10))) / 86_400_000;
+    return `${places[leg.from][0]} · ${nights} nights`;
+  }).join(' → ');
+  const modes = [...new Set(proposed.legs.map(leg => leg.mode))].join(' + ');
+  const buttons = node('div', null, 'alternative-actions');
+  buttons.append(alternativeButton('Keep current', () => {
+    alternativeComparison.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    displayTripOnMap(current);
+  }), alternativeButton(`Use ${money.format(proposed.total)} trip`, () => {
+    if (selected !== current) return;
+    const sameItinerary = trip => trip.total === proposed.total && trip.legs.length === proposed.legs.length &&
+      trip.legs.every((leg, i) => ['from', 'to', 'depart', 'arrive', 'mode'].every(field => leg[field] === proposed.legs[i][field]));
+    const replaced = results.find(sameItinerary);
+    alternativeContexts.set(proposed, proposal.search);
+    alternativeParents.set(proposed, { trip: current, replaced, constraint: proposal.constraint });
+    results = [...results.filter(trip => trip !== replaced), proposed];
+    renderResults(proposed);
+    updateSampleScope();
+  }, 'primary'));
+  alternativeComparison.replaceChildren(node('h4', proposal.title),
+    ...(proposal.constraint ? [node('p', `Changed requirement · ${proposal.constraint}`, 'alternative-requirement')] : []),
+    node('p', route), node('p', modes), comparison, node('p', impact(proposal), 'alternative-impact'), buttons);
+  alternativeComparison.hidden = false;
+  alternativeComparison.scrollIntoView?.({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+
+function renderAlternatives(result, question) {
+  alternativeOptions.replaceChildren();
+  alternativeComparison.hidden = true;
+  alternativeStatus.classList.toggle('sr-only', !question && result.proposals.length > 0);
+  alternativeStatus.textContent = [result.message, result.examined ? `${result.examined} ${result.constraintAnalysis ? 'constraint scenarios' : 'scenarios'} considered.` : ''].filter(Boolean).join(' ');
+  if (result.evidence) {
+    for (const leg of result.evidence) {
+      const article = node('article', null, 'alternative-evidence');
+      article.append(node('strong', `${places[leg.from][0]} → ${places[leg.to][0]} · ${leg.status}`), node('p', leg.explanation));
+      for (const source of leg.sources) {
+        const citation = node('p', null, 'alternative-source');
+        citation.append(link(source.name, source.url), node('span', ` · Reviewed ${source.checked}`));
+        article.append(node('p', source.passage), citation);
+      }
+      alternativeOptions.append(article);
+    }
+  }
+  for (const [index, proposal] of result.proposals.entries()) {
+    const button = alternativeButton('', () => previewAlternative(proposal, button), 'alternative-option');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', 'alternative-comparison');
+    button.setAttribute('aria-label', `${proposal.title}. ${impact(proposal)}`);
+    const price = proposal.priceDelta < 0 ? `−${money.format(-proposal.priceDelta)}` :
+      proposal.priceDelta > 0 ? `+${money.format(proposal.priceDelta)}` : 'Same price';
+    const delta = node('span', price, 'alternative-delta');
+    if (proposal.minutesDelta <= -60) {
+      delta.append(node('small', `${formatTravel(-proposal.minutesDelta)} saved`));
+    }
+    button.append(node('strong', proposal.title.replace(/\b1 day\b/, 'a day')), delta, icon('M7 17 17 7M7 7h10v10'));
+    if (question || index < 2) alternativeOptions.append(button);
+    else {
+      let more = alternativeOptions.querySelector('details');
+      if (!more) {
+        more = node('details', null, 'more-alternatives');
+        more.append(node('summary', 'More opportunities'));
+        alternativeOptions.append(more);
+      }
+      more.append(button);
+    }
+  }
+}
+
+async function investigateAlternatives(question = '') {
+  const trip = selected;
+  if (!trip || !lastSearch) return;
+  const run = ++alternativeRun;
+  if (!question) {
+    whatIf.hidden = true;
+    askAlternative.hidden = true;
+    alternativeLinks.hidden = undoAlternative.hidden;
+  }
+  alternativeComparison.hidden = true;
+  displayTripOnMap(trip);
+  alternativeOptions.replaceChildren();
+  alternativeStatus.classList.remove('sr-only');
+  alternativeStatus.textContent = 'Investigating this itinerary…';
+  alternativeForm.querySelector('button').disabled = true;
+  try {
+    const search = alternativeContexts.get(trip) ?? lastSearch;
+    const result = !question && alternativeCache.has(trip) ? alternativeCache.get(trip) :
+      await post('/api/alternatives', { search, trip, question });
+    if (run !== alternativeRun || selected !== trip) return;
+    if (!question) alternativeCache.set(trip, result);
+    renderAlternatives(result, question);
+    whatIf.hidden = !question && !result.proposals.length;
+    askAlternative.hidden = !whatIf.hidden;
+    alternativeLinks.hidden = askAlternative.hidden && undoAlternative.hidden;
+  } catch (error) {
+    if (run === alternativeRun && selected === trip) {
+      alternativeStatus.textContent = error.message;
+      if (!question) {
+        askAlternative.hidden = false;
+        alternativeLinks.hidden = false;
+      }
+    }
+  } finally {
+    if (run === alternativeRun) alternativeForm.querySelector('button').disabled = false;
+  }
+}
+
+function updateAlternatives(trip) {
+  if (!trip || trip.status !== 'sample' || !lastSearch) {
+    whatIf.hidden = true;
+    alternativeLinks.hidden = true;
+    alternativeTrip = null;
+    ++alternativeRun;
+    return;
+  }
+  const group = groups.find(item => item.options.includes(trip));
+  if (!group) return;
+  group.content.append(alternativeLinks, whatIf);
+  const previous = alternativeParents.get(trip);
+  undoAlternative.hidden = !previous;
+  alternativeRevision.hidden = !previous;
+  alternativeRevision.textContent = previous?.constraint ? `Changed requirement · ${previous.constraint}` : 'Revised itinerary';
+  alternativeLinks.hidden = askAlternative.hidden && undoAlternative.hidden;
+  if (alternativeTrip !== trip) {
+    alternativeTrip = trip;
+    whatIf.open = true;
+    alternativeQuestion.value = '';
+    investigateAlternatives();
+  }
+}
+
+askAlternative.addEventListener('click', () => {
+  whatIf.hidden = false;
+  whatIf.open = true;
+  askAlternative.hidden = true;
+  alternativeLinks.hidden = undoAlternative.hidden;
+  alternativeQuestion.focus();
+});
+
+whatIf.addEventListener('toggle', () => {
+  if (whatIf.open || alternativeComparison.hidden) return;
+  alternativeComparison.hidden = true;
+  for (const button of alternativeOptions.querySelectorAll('.alternative-option')) button.setAttribute('aria-expanded', 'false');
+  displayTripOnMap(selected);
+});
+
+alternativeForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const question = alternativeQuestion.value.trim();
+  if (question) investigateAlternatives(question);
+});
+undoAlternative.addEventListener('click', () => {
+  const previous = alternativeParents.get(selected);
+  if (!previous) return;
+  results = results.filter(trip => trip !== selected);
+  if (previous.replaced) results.push(previous.replaced);
+  renderResults(previous.trip);
+  updateSampleScope();
+});
+
 function selectTrip(trip) {
   selected = trip;
   for (const group of groups) {
@@ -516,17 +738,11 @@ function selectTrip(trip) {
       if (group.details.open) group.detailBody.replaceChildren(...itinerary(trip));
     }
   }
-  mapSummary.hidden = !trip;
   setPromptLayout(Boolean(trip));
-  if (trip) {
-    mapRoute.textContent = trip.route.map((code) => places[code][0]).join(' → ');
-    mapTotal.textContent = money.format(trip.total);
-  }
-  const region = regionSelection();
-  const searched = searchedRegion === region.label;
-  regionLegend.hidden = searched || !region.areas.length;
-  regionLegend.lastElementChild.hidden = !region.nearby.length;
-  showRoute(trip, places, region, searched);
+  alternativeComparison.hidden = true;
+  for (const button of alternativeOptions.querySelectorAll('.alternative-option')) button.setAttribute('aria-expanded', 'false');
+  displayTripOnMap(trip);
+  updateAlternatives(trip);
 }
 
 function destinationThumbnail(route) {
@@ -655,6 +871,12 @@ function renderResults(preferred) {
   selectTrip(ordered.includes(preferred) ? preferred : ordered[0] ?? null);
 }
 
+function updateSampleScope() {
+  const routes = `${groups.length} ${groups.length === 1 ? 'route' : 'routes'}`;
+  const options = `${results.length} ${results.length === 1 ? 'travel option' : 'travel options'}`;
+  scope.textContent = results.length ? `${routes} · ${options} · Sample fares` : 'Sample fares';
+}
+
 function emptyResults(title, message) {
   const block = node('div', null, 'empty');
   block.append(node('h3', title), node('p', message));
@@ -750,7 +972,7 @@ async function search() {
     const optionsCount = `${results.length} ${results.length === 1 ? 'travel option' : 'travel options'}`;
     const resultCount = results.length ? `${routes} · ${optionsCount}` : '';
     if (result.reason === 'preview') {
-      scope.textContent = resultCount ? `${resultCount} · Sample fares` : 'Sample fares';
+      updateSampleScope();
       if (!results.length) emptyResults('No sample trips for these filters', 'Try a broader region, fewer countries, or more flexible filters.');
       return;
     }

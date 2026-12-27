@@ -9,6 +9,7 @@ export const siteFiles = {
   '/launch-art.js': ['launch-art.js', 'text/javascript'],
   '/world.json': ['world.json', 'application/json'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/destinations/AXA.webp': ['destinations/AXA.webp', 'image/webp'],
   ...Object.fromEntries(Object.keys(sampleSettings.places).filter(code => code !== 'BOS').map(code =>
     [`/destinations/${code}.webp`, [`destinations/${code}.webp`, 'image/webp']])),
 };
@@ -28,14 +29,22 @@ export async function readTripInput(contentType, stream) {
   return JSON.parse(body + decoder.decode());
 }
 
-export function createTripApi({ verification } = {}) {
+export function createTripApi({ verification, discovery } = {}) {
   return async function handle(method, route, input) {
     if (method === 'GET' && route === '/api/settings') {
-      return json(200, { ...sampleSettings, verification: verification?.limits });
+      return json(200, { ...sampleSettings, verification: verification?.limits, discovery: discovery?.limits });
     }
-    if (method !== 'POST' || !['/api/interpret', '/api/search', '/api/alternatives', '/api/verify'].includes(route) ||
-      (route === '/api/verify' && !verification)) {
+    if (method !== 'POST' || !['/api/interpret', '/api/search', '/api/alternatives', '/api/verify', '/api/discover'].includes(route) ||
+      (route === '/api/verify' && !verification) || (route === '/api/discover' && !discovery)) {
       return json(404, { error: 'Page unavailable.' });
+    }
+
+    if (route === '/api/discover') {
+      try {
+        return json(200, await discovery.search(await input()));
+      } catch (error) {
+        return json(error.code === 'FARE_LIMIT' ? 429 : 400, { error: error.message });
+      }
     }
 
     let draft;

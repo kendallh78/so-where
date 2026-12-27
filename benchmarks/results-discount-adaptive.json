@@ -1,0 +1,8013 @@
+{
+  "offline": true,
+  "controlled": [
+    {
+      "name": "discount signal versus cheapest gateway",
+      "budget": 10,
+      "baseline": {
+        "requests": 10,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 42,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "SDQ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "SDQ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 3,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 9,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 605,
+        "bestDiscount": 51,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 48,
+        "firstRoute": [
+          "BOS",
+          "DUB",
+          "AMS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "DUB",
+            "AMS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      }
+    },
+    {
+      "name": "missing return calendar",
+      "budget": 12,
+      "baseline": {
+        "requests": 12,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 330,
+        "bestDiscount": 42,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 1,
+        "routesRanked": 16,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 9,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 555,
+        "bestDiscount": 43,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 16,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "MBJ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "MBJ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      }
+    },
+    {
+      "name": "regional diversification after a weak first lead",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 42,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 425,
+        "bestDiscount": 49,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 42,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "control — broadly discounted market",
+      "budget": 16,
+      "baseline": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 410,
+        "bestDiscount": 45,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 1,
+        "routesRanked": 20,
+        "firstRoute": [
+          "BOS",
+          "CDG",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CDG",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      },
+      "adaptive": {
+        "requests": 15,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 400,
+        "bestDiscount": 46,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 1,
+        "routesRanked": 20,
+        "firstRoute": [
+          "BOS",
+          "CDG",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CDG",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 5,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "control — ordinary prices only",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 28,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "SDQ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "SDQ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 30,
+        "firstRoute": [
+          "BOS",
+          "DUB",
+          "AMS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "DUB",
+            "AMS",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "split sellers with missing history",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 28,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "SDQ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "SDQ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 425,
+        "bestDiscount": 47,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 30,
+        "firstRoute": [
+          "BOS",
+          "LIS",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "SXM",
+            "SDQ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "control — exact five countries",
+      "budget": 16,
+      "baseline": {
+        "requests": 15,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 700,
+        "bestDiscount": 46,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 96,
+        "firstRoute": [
+          "BOS",
+          "LIS",
+          "BCN",
+          "CDG",
+          "AMS",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "LIS",
+            "BCN",
+            "CDG",
+            "AMS",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 15,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 740,
+        "bestDiscount": 46,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 96,
+        "firstRoute": [
+          "BOS",
+          "FCO",
+          "BCN",
+          "CDG",
+          "AMS",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "FCO",
+            "BCN",
+            "CDG",
+            "AMS",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 1
+        }
+      }
+    }
+  ],
+  "seeded": [
+    {
+      "name": "seed 1",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 15,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 554,
+        "bestDiscount": 62,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 1,
+        "routesRanked": 104,
+        "firstRoute": [
+          "BOS",
+          "CAI",
+          "TUN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "CAI",
+            "CMN",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 5,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 2",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 545,
+        "bestDiscount": 48,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 101,
+        "firstRoute": [
+          "BOS",
+          "SGN",
+          "UBN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 3",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 454,
+        "bestDiscount": 38,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 71,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 414,
+        "bestDiscount": 46,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 104,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 4",
+      "budget": 16,
+      "baseline": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 362,
+        "bestDiscount": 38,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "AXA",
+            "SDQ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 5,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 373,
+        "bestDiscount": 48,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 92,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 5",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 457,
+        "bestDiscount": 48,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 98,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 429,
+        "bestDiscount": 62,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 101,
+        "firstRoute": [
+          "BOS",
+          "TUN",
+          "CMN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 6",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 314,
+        "bestDiscount": 55,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "SDQ",
+          "NAS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 421,
+        "bestDiscount": 57,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 104,
+        "firstRoute": [
+          "BOS",
+          "CMN",
+          "TUN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 7",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 459,
+        "bestDiscount": 58,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 309,
+        "bestDiscount": 60,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 3,
+        "investigatedAreas": 2,
+        "routesRanked": 101,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "NAS",
+            "AXA",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 8",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 339,
+        "bestDiscount": 43,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 3,
+        "investigatedAreas": 2,
+        "routesRanked": 108,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "SXM",
+            "SDQ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 9",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 98,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 387,
+        "bestDiscount": 56,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 95,
+        "firstRoute": [
+          "BOS",
+          "SGN",
+          "UBN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 10",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "SDQ",
+          "NAS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 424,
+        "bestDiscount": 48,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 3,
+        "investigatedAreas": 2,
+        "routesRanked": 95,
+        "firstRoute": [
+          "BOS",
+          "AMS",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "BCN",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 11",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 660,
+        "bestDiscount": 53,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 95,
+        "firstRoute": [
+          "BOS",
+          "HKT",
+          "ALA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 12",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 501,
+        "bestDiscount": 53,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 105,
+        "firstRoute": [
+          "BOS",
+          "CMN",
+          "TUN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 13",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 344,
+        "bestDiscount": 49,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 104,
+        "firstRoute": [
+          "BOS",
+          "SDQ",
+          "NAS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 14",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "SDQ",
+          "NAS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 816,
+        "bestDiscount": 47,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 101,
+        "firstRoute": [
+          "BOS",
+          "CAI",
+          "TUN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "DUB",
+            "AMS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 15",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 98,
+        "firstRoute": [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 608,
+        "bestDiscount": 55,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 101,
+        "firstRoute": [
+          "BOS",
+          "AMS",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 16",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 534,
+        "bestDiscount": 42,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 534,
+        "bestDiscount": 42,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 104,
+        "firstRoute": [
+          "BOS",
+          "LIS",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 17",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 475,
+        "bestDiscount": 47,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 98,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 346,
+        "bestDiscount": 49,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 104,
+        "firstRoute": [
+          "BOS",
+          "TUN",
+          "CMN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 18",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 311,
+        "bestDiscount": 47,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 370,
+        "bestDiscount": 57,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 105,
+        "firstRoute": [
+          "BOS",
+          "LIS",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 19",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 821,
+        "bestDiscount": 59,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 101,
+        "firstRoute": [
+          "BOS",
+          "CMN",
+          "TUN",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 20",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 378,
+        "bestDiscount": 48,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 101,
+        "firstRoute": [
+          "BOS",
+          "SDQ",
+          "NAS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 21",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 689,
+        "bestDiscount": 35,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 105,
+        "firstRoute": [
+          "BOS",
+          "BCN",
+          "LIS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 22",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 312,
+        "bestDiscount": 36,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 80,
+        "firstRoute": [
+          "BOS",
+          "SDQ",
+          "NAS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 546,
+        "bestDiscount": 38,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 105,
+        "firstRoute": [
+          "BOS",
+          "HKT",
+          "ALA",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 23",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 1,
+        "qualifyingOptions": 1,
+        "bestPrice": 482,
+        "bestDiscount": 38,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 89,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 482,
+        "bestDiscount": 38,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 2,
+        "routesRanked": 108,
+        "firstRoute": [
+          "BOS",
+          "BCN",
+          "LIS",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    },
+    {
+      "name": "seed 24",
+      "budget": 16,
+      "baseline": {
+        "requests": 14,
+        "reused": 0,
+        "qualifyingRoutes": 0,
+        "qualifyingOptions": 0,
+        "bestPrice": null,
+        "bestDiscount": null,
+        "verifiedQuotes": 1,
+        "investigatedRoutes": 1,
+        "investigatedAreas": 1,
+        "routesRanked": 98,
+        "firstRoute": [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 7,
+          "calendar": 3,
+          "flight": 3,
+          "seller": 1
+        }
+      },
+      "adaptive": {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 548,
+        "bestDiscount": 47,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 3,
+        "investigatedAreas": 2,
+        "routesRanked": 108,
+        "firstRoute": [
+          "BOS",
+          "NAS",
+          "YYZ",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "NAS",
+            "MBJ",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    }
+  ],
+  "sensitivity": {
+    "9": [
+      {
+        "name": "seed 1",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 554,
+          "bestDiscount": 62,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CAI",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 2",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 1780,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SGN",
+              "UBN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 3",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 454,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 71,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 414,
+          "bestDiscount": 46,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 4",
+        "budget": 9,
+        "baseline": {
+          "requests": 5,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 0,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 0,
+            "seller": 0
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 373,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 92,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 5",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 457,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 652,
+          "bestDiscount": 51,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 6",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 314,
+          "bestDiscount": 55,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 649,
+          "bestDiscount": 61,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 7",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 459,
+          "bestDiscount": 58,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 380,
+          "bestDiscount": 59,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 8",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 339,
+          "bestDiscount": 43,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 9",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 1603,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SGN",
+              "UBN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 10",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 517,
+          "bestDiscount": 53,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AMS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 11",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "HKT",
+              "ALA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 12",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 501,
+          "bestDiscount": 53,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 13",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 344,
+          "bestDiscount": 49,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 14",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 816,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CAI",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 15",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 608,
+          "bestDiscount": 55,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AMS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 16",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 534,
+          "bestDiscount": 42,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 691,
+          "bestDiscount": 53,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "LIS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 17",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 475,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 576,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 18",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 311,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 437,
+          "bestDiscount": 63,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "LIS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 19",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 821,
+          "bestDiscount": 59,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 20",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 378,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 21",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 689,
+          "bestDiscount": 35,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 22",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 312,
+          "bestDiscount": 36,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 1724,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "HKT",
+              "ALA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 23",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 482,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 526,
+          "bestDiscount": 50,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 24",
+        "budget": 9,
+        "baseline": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 548,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      }
+    ],
+    "12": [
+      {
+        "name": "seed 1",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 554,
+          "bestDiscount": 62,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CAI",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 2",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 1780,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SGN",
+              "UBN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 3",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 454,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 71,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 414,
+          "bestDiscount": 46,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 4",
+        "budget": 12,
+        "baseline": {
+          "requests": 8,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 0,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 0,
+            "seller": 0
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 373,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 92,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 5",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 457,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 652,
+          "bestDiscount": 51,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 6",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 314,
+          "bestDiscount": 55,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 649,
+          "bestDiscount": 61,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 7",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 459,
+          "bestDiscount": 58,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 380,
+          "bestDiscount": 59,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 8",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 339,
+          "bestDiscount": 43,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 9",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 1603,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SGN",
+              "UBN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 10",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 517,
+          "bestDiscount": 53,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AMS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 11",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "HKT",
+              "ALA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 12",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 501,
+          "bestDiscount": 53,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 13",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 344,
+          "bestDiscount": 49,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 14",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 816,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CAI",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 15",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 608,
+          "bestDiscount": 55,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AMS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 16",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 534,
+          "bestDiscount": 42,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 691,
+          "bestDiscount": 53,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "LIS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 17",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 475,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 576,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 18",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 311,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 437,
+          "bestDiscount": 63,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "LIS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 19",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 821,
+          "bestDiscount": 59,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 20",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 378,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 21",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 689,
+          "bestDiscount": 35,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 22",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 312,
+          "bestDiscount": 36,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 1724,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "HKT",
+              "ALA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 23",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 482,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 526,
+          "bestDiscount": 50,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      },
+      {
+        "name": "seed 24",
+        "budget": 12,
+        "baseline": {
+          "requests": 12,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 5,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 9,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 548,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        }
+      }
+    ],
+    "16": [
+      {
+        "name": "seed 1",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 15,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 554,
+          "bestDiscount": 62,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 1,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CAI",
+              "TUN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "CAI",
+              "CMN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 5,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 2",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 545,
+          "bestDiscount": 48,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SGN",
+              "UBN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "LIS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 3",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 454,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 71,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 414,
+          "bestDiscount": 46,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "AMS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 4",
+        "budget": 16,
+        "baseline": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 362,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "AXA",
+              "SDQ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 5,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 373,
+          "bestDiscount": 48,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 92,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "HKT",
+              "ALA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 5",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 457,
+          "bestDiscount": 48,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 429,
+          "bestDiscount": 62,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "AMS",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 6",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 314,
+          "bestDiscount": 55,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 421,
+          "bestDiscount": 57,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 7",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 459,
+          "bestDiscount": 58,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 309,
+          "bestDiscount": 60,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 3,
+          "investigatedAreas": 2,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "CAI",
+              "TUN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "NAS",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 8",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 339,
+          "bestDiscount": 43,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 3,
+          "investigatedAreas": 2,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "SXM",
+              "SDQ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 9",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 387,
+          "bestDiscount": 56,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "SGN",
+            "UBN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SGN",
+              "UBN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 10",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 424,
+          "bestDiscount": 48,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 3,
+          "investigatedAreas": 2,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AMS",
+              "DUB",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "BCN",
+              "DUB",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 11",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 660,
+          "bestDiscount": 53,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 95,
+          "firstRoute": [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "HKT",
+              "ALA",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 12",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "SXM",
+            "AXA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SXM",
+              "AXA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 501,
+          "bestDiscount": 53,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "SGN",
+              "UBN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 13",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 344,
+          "bestDiscount": 49,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "HKT",
+              "ALA",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 14",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 816,
+          "bestDiscount": 47,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "CAI",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CAI",
+              "TUN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "DUB",
+              "AMS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 15",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 608,
+          "bestDiscount": 55,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "AMS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AMS",
+              "DUB",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 16",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 534,
+          "bestDiscount": 42,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 534,
+          "bestDiscount": 42,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "LIS",
+              "DUB",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 17",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 475,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 346,
+          "bestDiscount": 49,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 104,
+          "firstRoute": [
+            "BOS",
+            "TUN",
+            "CMN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 18",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 311,
+          "bestDiscount": 47,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 370,
+          "bestDiscount": 57,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "LIS",
+              "DUB",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "CAI",
+              "TUN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 19",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 821,
+          "bestDiscount": 59,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "CMN",
+            "TUN",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "CMN",
+              "TUN",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "SGN",
+              "UBN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 20",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 378,
+          "bestDiscount": 48,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 101,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "TUN",
+              "CMN",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 21",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 689,
+          "bestDiscount": 35,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 22",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 312,
+          "bestDiscount": 36,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 80,
+          "firstRoute": [
+            "BOS",
+            "SDQ",
+            "NAS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "SDQ",
+              "NAS",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 546,
+          "bestDiscount": 38,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 105,
+          "firstRoute": [
+            "BOS",
+            "HKT",
+            "ALA",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "HKT",
+              "ALA",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 23",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 1,
+          "qualifyingOptions": 1,
+          "bestPrice": 482,
+          "bestDiscount": 38,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 89,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 482,
+          "bestDiscount": 38,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 2,
+          "investigatedAreas": 2,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      },
+      {
+        "name": "seed 24",
+        "budget": 16,
+        "baseline": {
+          "requests": 14,
+          "reused": 0,
+          "qualifyingRoutes": 0,
+          "qualifyingOptions": 0,
+          "bestPrice": null,
+          "bestDiscount": null,
+          "verifiedQuotes": 1,
+          "investigatedRoutes": 1,
+          "investigatedAreas": 1,
+          "routesRanked": 98,
+          "firstRoute": [
+            "BOS",
+            "AXA",
+            "SXM",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "AXA",
+              "SXM",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 7,
+            "calendar": 3,
+            "flight": 3,
+            "seller": 1
+          }
+        },
+        "adaptive": {
+          "requests": 16,
+          "reused": 0,
+          "qualifyingRoutes": 2,
+          "qualifyingOptions": 2,
+          "bestPrice": 548,
+          "bestDiscount": 47,
+          "verifiedQuotes": 2,
+          "investigatedRoutes": 3,
+          "investigatedAreas": 2,
+          "routesRanked": 108,
+          "firstRoute": [
+            "BOS",
+            "NAS",
+            "YYZ",
+            "BOS"
+          ],
+          "routeOrder": [
+            [
+              "BOS",
+              "NAS",
+              "YYZ",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "BCN",
+              "LIS",
+              "BOS"
+            ],
+            [
+              "BOS",
+              "NAS",
+              "MBJ",
+              "BOS"
+            ]
+          ],
+          "archiveMisses": 0,
+          "stages": {
+            "discovery": 2,
+            "calendar": 6,
+            "flight": 6,
+            "seller": 2
+          }
+        }
+      }
+    ]
+  },
+  "budgetSensitivity": {
+    "9": {
+      "baseline": {
+        "searches": 24,
+        "successfulSearches": 9,
+        "qualifyingRoutes": 9,
+        "verifiedQuotes": 23,
+        "requests": 212,
+        "investigatedAreas": 24
+      },
+      "adaptive": {
+        "searches": 24,
+        "successfulSearches": 23,
+        "qualifyingRoutes": 23,
+        "verifiedQuotes": 24,
+        "requests": 216,
+        "investigatedAreas": 24
+      }
+    },
+    "12": {
+      "baseline": {
+        "searches": 24,
+        "successfulSearches": 9,
+        "qualifyingRoutes": 9,
+        "verifiedQuotes": 23,
+        "requests": 284,
+        "investigatedAreas": 24
+      },
+      "adaptive": {
+        "searches": 24,
+        "successfulSearches": 23,
+        "qualifyingRoutes": 23,
+        "verifiedQuotes": 24,
+        "requests": 216,
+        "investigatedAreas": 24
+      }
+    },
+    "16": {
+      "baseline": {
+        "searches": 24,
+        "successfulSearches": 10,
+        "qualifyingRoutes": 10,
+        "verifiedQuotes": 24,
+        "requests": 338,
+        "investigatedAreas": 24
+      },
+      "adaptive": {
+        "searches": 24,
+        "successfulSearches": 24,
+        "qualifyingRoutes": 43,
+        "verifiedQuotes": 48,
+        "requests": 383,
+        "investigatedAreas": 47
+      }
+    }
+  },
+  "aggregate": {
+    "controlled": {
+      "baseline": {
+        "searches": 7,
+        "successfulSearches": 3,
+        "qualifyingRoutes": 4,
+        "verifiedQuotes": 8,
+        "requests": 95,
+        "investigatedAreas": 7
+      },
+      "adaptive": {
+        "searches": 7,
+        "successfulSearches": 6,
+        "qualifyingRoutes": 7,
+        "verifiedQuotes": 11,
+        "requests": 96,
+        "investigatedAreas": 10
+      }
+    },
+    "seeded": {
+      "baseline": {
+        "searches": 24,
+        "successfulSearches": 10,
+        "qualifyingRoutes": 10,
+        "verifiedQuotes": 24,
+        "requests": 338,
+        "investigatedAreas": 24
+      },
+      "adaptive": {
+        "searches": 24,
+        "successfulSearches": 24,
+        "qualifyingRoutes": 43,
+        "verifiedQuotes": 48,
+        "requests": 383,
+        "investigatedAreas": 47
+      }
+    }
+  },
+  "reuse": {
+    "baseline": [
+      {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 410,
+        "bestDiscount": 45,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 1,
+        "routesRanked": 20,
+        "firstRoute": [
+          "BOS",
+          "CDG",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CDG",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      },
+      {
+        "requests": 16,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 410,
+        "bestDiscount": 45,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 1,
+        "routesRanked": 20,
+        "firstRoute": [
+          "BOS",
+          "CDG",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CDG",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "BCN",
+            "LIS",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 6,
+          "flight": 6,
+          "seller": 2
+        }
+      }
+    ],
+    "adaptive": [
+      {
+        "requests": 15,
+        "reused": 0,
+        "qualifyingRoutes": 2,
+        "qualifyingOptions": 2,
+        "bestPrice": 400,
+        "bestDiscount": 46,
+        "verifiedQuotes": 2,
+        "investigatedRoutes": 2,
+        "investigatedAreas": 1,
+        "routesRanked": 20,
+        "firstRoute": [
+          "BOS",
+          "CDG",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CDG",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 2,
+          "calendar": 5,
+          "flight": 6,
+          "seller": 2
+        }
+      },
+      {
+        "requests": 14,
+        "reused": 7,
+        "qualifyingRoutes": 3,
+        "qualifyingOptions": 3,
+        "bestPrice": 400,
+        "bestDiscount": 46,
+        "verifiedQuotes": 3,
+        "investigatedRoutes": 3,
+        "investigatedAreas": 1,
+        "routesRanked": 20,
+        "firstRoute": [
+          "BOS",
+          "CDG",
+          "DUB",
+          "BOS"
+        ],
+        "routeOrder": [
+          [
+            "BOS",
+            "CDG",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "LIS",
+            "DUB",
+            "BOS"
+          ],
+          [
+            "BOS",
+            "BCN",
+            "DUB",
+            "BOS"
+          ]
+        ],
+        "archiveMisses": 0,
+        "stages": {
+          "discovery": 0,
+          "calendar": 2,
+          "flight": 9,
+          "seller": 3
+        }
+      }
+    ]
+  },
+  "archive": {
+    "baseline": {
+      "requests": 13,
+      "reused": 0,
+      "qualifyingRoutes": 0,
+      "qualifyingOptions": 0,
+      "bestPrice": null,
+      "bestDiscount": null,
+      "verifiedQuotes": 1,
+      "investigatedRoutes": 2,
+      "investigatedAreas": 1,
+      "routesRanked": 1951,
+      "firstRoute": [
+        "BOS",
+        "SXM",
+        "AXA",
+        "BOS"
+      ],
+      "routeOrder": [
+        [
+          "BOS",
+          "SXM",
+          "AXA",
+          "BOS"
+        ],
+        [
+          "BOS",
+          "SXM",
+          "SDQ",
+          "BOS"
+        ]
+      ],
+      "archiveMisses": 2,
+      "stages": {
+        "discovery": 3,
+        "calendar": 5,
+        "flight": 4,
+        "seller": 1
+      }
+    },
+    "adaptive": {
+      "requests": 11,
+      "reused": 0,
+      "qualifyingRoutes": 0,
+      "qualifyingOptions": 0,
+      "bestPrice": null,
+      "bestDiscount": null,
+      "verifiedQuotes": 0,
+      "investigatedRoutes": 8,
+      "investigatedAreas": 6,
+      "routesRanked": 2165,
+      "firstRoute": [
+        "BOS",
+        "AXA",
+        "SXM",
+        "BOS"
+      ],
+      "routeOrder": [
+        [
+          "BOS",
+          "AXA",
+          "SXM",
+          "BOS"
+        ],
+        [
+          "BOS",
+          "AXA",
+          "SDQ",
+          "BOS"
+        ],
+        [
+          "BOS",
+          "FNC",
+          "TFS",
+          "BOS"
+        ],
+        [
+          "BOS",
+          "RAI",
+          "DSS",
+          "BOS"
+        ],
+        [
+          "BOS",
+          "CTG",
+          "SDQ",
+          "BOS"
+        ],
+        [
+          "BOS",
+          "DEL",
+          "TAS",
+          "BOS"
+        ],
+        [
+          "BOS",
+          "CUN",
+          "SDQ",
+          "BOS"
+        ],
+        [
+          "BOS",
+          "AUA",
+          "SDQ",
+          "BOS"
+        ]
+      ],
+      "archiveMisses": 8,
+      "stages": {
+        "discovery": 2,
+        "calendar": 9,
+        "flight": 0,
+        "seller": 0
+      }
+    },
+    "observedOutcome": {
+      "route": [
+        "BOS",
+        "SXM",
+        "SDQ",
+        "BOS"
+      ],
+      "total": 430,
+      "average": 505.1333333333333,
+      "discount": 14.873960670450044,
+      "observations": 60,
+      "qualified": false
+    },
+    "limitations": "Saved normalized gateway observations, selected fares, calendar summaries and seller handoffs are replayed. Unrecorded route responses and raw daily history are unavailable."
+  }
+}

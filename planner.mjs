@@ -114,20 +114,21 @@ function daysBetween(a, b) {
   return (Date.parse(b) - Date.parse(a)) / day;
 }
 
-export function localTime(instant, code) {
-  if (!clocks.has(code)) {
-    clocks.set(code, new Intl.DateTimeFormat('sv-SE', {
-      timeZone: places[code][2], dateStyle: 'short', timeStyle: 'short',
+export function localTime(instant, code, destinations = places) {
+  const timeZone = destinations[code][2];
+  if (!clocks.has(timeZone)) {
+    clocks.set(timeZone, new Intl.DateTimeFormat('sv-SE', {
+      timeZone, dateStyle: 'short', timeStyle: 'short',
     }));
   }
-  return clocks.get(code).format(instant);
+  return clocks.get(timeZone).format(instant);
 }
 
-export function utcTime(local, code) {
+export function utcTime(local, code, destinations = places) {
   const target = Date.parse(local.replace(' ', 'T') + 'Z');
   let instant = target;
   for (let i = 0; i < 2; i++) {
-    instant += target - Date.parse(localTime(instant, code).replace(' ', 'T') + 'Z');
+    instant += target - Date.parse(localTime(instant, code, destinations).replace(' ', 'T') + 'Z');
   }
   return instant;
 }
@@ -206,7 +207,7 @@ function isoDate(date) {
   return date;
 }
 
-export function criteria(input, now = today()) {
+export function criteria(input, now = today(), { live = false } = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Enter your trip details.');
   const {
     region = 'Anywhere', month = 0, monthsAhead = 0, duration = 14, flex = 2, minStay = 2,
@@ -223,7 +224,7 @@ export function criteria(input, now = today()) {
   }
   const primary = new Set(selectedAreas.flatMap((name) => regions[name]));
   const canExtend = nearby && Array.isArray(allowed) && allowed.includes('Flight') && nearbyAirports(primary, maxHours).length > 0;
-  const maxCountries = primary.size ? Math.min(5, primary.size + Number(canExtend)) : 5;
+  const maxCountries = live || !primary.size ? 5 : Math.min(5, primary.size + Number(canExtend));
   const requestedCountries = input.countries ?? Math.min(3, maxCountries);
   let countries = requestedCountries;
   let countryMax;
@@ -351,13 +352,13 @@ function legOptions(from, to, useCalendar) {
   return [{ mode: 'Flight', hours, time: from === 'BOS' ? '18:00' : '10:00', sources: [] }];
 }
 
-export function matchesDestinationNights(legs, selectedAreas) {
+export function matchesDestinationNights(legs, selectedAreas, areas = airportRegion) {
   if (!selectedAreas.length) return true;
   let inside = 0;
   let outside = 0;
   for (let i = 1; i < legs.length; i++) {
     const nights = daysBetween(legs[i - 1].arrive.slice(0, 10), legs[i].depart.slice(0, 10));
-    if (selectedAreas.includes(airportRegion[legs[i].from])) inside += nights;
+    if (selectedAreas.includes(areas[legs[i].from])) inside += nights;
     else outside += nights;
   }
   return outside === 0 || inside > outside;
@@ -448,7 +449,9 @@ export function* countryLoops(request, useCalendar = false) {
 
 // The sample fares are completely local. Evaluate every departure and feasible
 // stay length, keeping the cheapest partial schedule for equivalent future states.
-function planSample(request, routes, acceptTrip = () => true) {
+function planSample(request, routes, acceptTrip = () => true, calendars, catalog) {
+  const destinations = catalog?.places ?? places;
+  const areas = catalog?.areaByAirport ?? airportRegion;
   const firstDay = Date.parse(request.start) / day;
   const lastDay = Date.parse(request.end) / day;
   const maxNights = request.duration + request.flex;
@@ -462,6 +465,7 @@ function planSample(request, routes, acceptTrip = () => true) {
     return dateStrings.get(value);
   };
   function priceFor(option, date) {
+    if (calendars) return { price: calendars.get(option.pair)?.get(iso(date)) ?? Infinity, baggageFee: 0 };
     if (option.mode !== 'Flight') return { price: option.price, baggageFee: 0 };
     const instant = new Date(date * day);
     const bag = sampleBagFees[request.bag];
@@ -473,8 +477,12 @@ function planSample(request, routes, acceptTrip = () => true) {
   function pair(from, to) {
     const key = from + '-' + to;
     if (!pairs.has(key)) {
-      const options = legOptions(from, to, false).filter(option => request.modes.includes(option.mode) && option.hours <= request.maxHours);
+      const candidates = catalog ? [{ mode: 'Flight', hours: catalog.hours(from, to), time: from === 'BOS' ? '18:00' : '10:00', sources: [] }]
+        : legOptions(from, to, Boolean(calendars));
+      const options = candidates.filter(option => request.modes.includes(option.mode) && option.hours <= request.maxHours &&
+        (!calendars || option.mode === 'Flight')).map(option => ({ ...option, pair: key }));
       const lower = Math.min(...options.map(option => {
+        if (calendars) return Math.min(Infinity, ...(calendars.get(key)?.values() ?? []));
         if (option.mode !== 'Flight') return option.price;
         let best = Infinity;
         for (let date = firstDay; date <= Math.min(lastDay + maxNights, deadline); date++) best = Math.min(best, priceFor(option, date).price);
@@ -487,12 +495,19 @@ function planSample(request, routes, acceptTrip = () => true) {
   function legsOn(connection, date) {
     if (!connection.dates.has(date)) {
       const departure = iso(date);
+      const fixed = catalog?.fixedLegs?.get(connection.from + '-' + connection.to);
+      if (fixed) {
+        const legs = fixed.depart.slice(0, 10) === departure ? [{ leg: fixed, arrivalDay: Date.parse(fixed.arrive.slice(0, 10)) / day }] : [];
+        connection.dates.set(date, legs);
+        return legs;
+      }
       const legs = connection.options.flatMap(option => {
         if (option.mode === 'Ferry' && (departure < '2026-11-01' || departure > '2027-04-15')) return [];
         const depart = departure + ' ' + option.time;
-        const arrive = localTime(utcTime(depart, connection.from) + option.hours * 3_600_000, connection.to);
-        const arrivalDay = Date.parse(arrive.slice(0, 10)) / day;
         const { price, baggageFee } = priceFor(option, date);
+        if (!Number.isFinite(price)) return [];
+        const arrive = localTime(utcTime(depart, connection.from, destinations) + option.hours * 3_600_000, connection.to, destinations);
+        const arrivalDay = Date.parse(arrive.slice(0, 10)) / day;
         return [{ arrivalDay, leg: { from: connection.from, to: connection.to, mode: option.mode, depart, arrive,
           hours: option.hours, via: option.via, price, sources: option.sources, ...(baggageFee ? { baggageFee } : {}) } }];
       });
@@ -511,7 +526,7 @@ function planSample(request, routes, acceptTrip = () => true) {
     const byMode = new Map();
     const suffix = [0];
     for (let i = connections.length - 1; i >= 0; i--) suffix.unshift(suffix[0] + connections[i].lower);
-    const mixed = request.selectedAreas.length && route.slice(1, -1).some(code => !request.selectedAreas.includes(airportRegion[code]));
+    const mixed = request.selectedAreas.length && route.slice(1, -1).some(code => !request.selectedAreas.includes(areas[code]));
     for (let origin = firstDay; origin <= lastDay; origin++) {
       const end = Math.min(origin + maxNights, deadline);
       if (end < origin + minNights) continue;
@@ -532,13 +547,13 @@ function planSample(request, routes, acceptTrip = () => true) {
               if (arrivalDay + (connections.length - index - 1) * request.minStay > end) continue;
               const total = state.total + leg.price;
               if (total + suffix[index + 1] > ceiling) continue;
-              const balance = mixed ? state.balance + (request.selectedAreas.includes(airportRegion[leg.from]) ? nights : -nights) : 0;
+              const balance = mixed ? state.balance + (request.selectedAreas.includes(areas[leg.from]) ? nights : -nights) : 0;
               const modeKey = state.modes + '/' + leg.mode;
               const legs = [...state.legs, leg];
               if (final) {
                 const length = arrivalDay - origin;
                 if (length < minNights || length > maxNights || (mixed && balance <= 0)) continue;
-                const candidate = { legs, nights: length, route, extended, total, currency: 'USD', status: 'sample' };
+                const candidate = { legs, nights: length, route, extended, total, currency: 'USD', status: calendars ? 'estimate' : 'sample' };
                 if (!acceptTrip(candidate)) continue;
                 const previous = byMode.get(modeKey);
                 if (!previous || compare(candidate, previous) < 0) byMode.set(modeKey, candidate);
@@ -561,8 +576,8 @@ function planSample(request, routes, acceptTrip = () => true) {
   return results;
 }
 
-export function plan(request, { routes, calendars, acceptTrip } = {}) {
-  if (!calendars) return planSample(request, routes, acceptTrip);
+export function plan(request, { routes, calendars, acceptTrip, catalog } = {}) {
+  if (!calendars || catalog) return planSample(request, routes, acceptTrip, calendars, catalog);
   const candidates = new Map();
   const step = 1;
   const dates = [...new Set([request.start, request.end, ...Array.from({
@@ -608,11 +623,11 @@ export function sampleRouteOptions(request, route, departure) {
   return [];
 }
 
-export function evaluateDeal(total, insights, now = today()) {
-  if (!Number.isFinite(total) || total <= 0 || !Array.isArray(insights?.price_history)) return null;
+export function dailyPriceHistory(insights, now = today()) {
+  const prices = new Map();
+  if (!Array.isArray(insights?.price_history)) return prices;
   const end = Date.parse(now) / 1000;
   const start = end - 90 * 86_400;
-  const prices = new Map();
   for (const entry of insights.price_history) {
     if (!Array.isArray(entry)) continue;
     const [time, price] = entry;
@@ -620,6 +635,12 @@ export function evaluateDeal(total, insights, now = today()) {
     const date = Math.floor(time / 86_400);
     if (!prices.has(date) || prices.get(date).time < time) prices.set(date, { time, price });
   }
+  return prices;
+}
+
+export function evaluateDeal(total, insights, now = today()) {
+  if (!Number.isFinite(total) || total <= 0) return null;
+  const prices = dailyPriceHistory(insights, now);
   if (prices.size < 7) return null;
   const average = [...prices.values()].reduce((sum, point) => sum + point.price, 0) / prices.size;
   const typicalLow = insights?.typical_price_range?.[0];

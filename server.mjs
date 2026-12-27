@@ -1,20 +1,25 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { checkLimit, createLiveVerifier, monthLimit } from './live-verify.mjs';
+import { checkLimit, createLiveVerifier, monthLimit, createLiveDiscovery, discoveryLimit, discoveryMonthLimit } from './live-verify.mjs';
 import { createTripApi, readTripInput, siteFiles } from './server-core.mjs';
 
 export function app(key = null) {
+  const usagePath = fileURLToPath(new URL('./.fare-usage/', import.meta.url));
   const verification = key ? {
     limits: { perCheck: checkLimit, perMonth: monthLimit },
-    check: createLiveVerifier(key, fileURLToPath(new URL('./.fare-usage/', import.meta.url))),
+    check: createLiveVerifier(key, usagePath),
   } : undefined;
-  const handle = createTripApi({ verification });
+  const discovery = key ? {
+    limits: { perSearch: discoveryLimit, perMonth: discoveryMonthLimit },
+    search: createLiveDiscovery(key, usagePath),
+  } : undefined;
+  const handle = createTripApi({ verification, discovery });
   return createServer(async (request, response) => {
     const route = (request.url ?? '').split('?')[0];
     const host = request.headers.host;
     const origin = request.headers.origin;
-    if (route === '/api/verify' &&
+    if (['/api/verify', '/api/discover'].includes(route) &&
       (!/^127\.0\.0\.1(?::\d+)?$/.test(host ?? '') || (origin && origin !== `http://${host}`))) {
       response.writeHead(403);
       response.end();
@@ -43,6 +48,6 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
     throw new Error('Set SERPAPI_API_KEY before starting a live fare session.');
   }
   app(live ? process.env.SERPAPI_API_KEY : null).listen(port, '127.0.0.1', () => {
-    console.log(`Trip planner at http://127.0.0.1:${port} (${live ? 'sample trips with private fare verification' : 'sample trips'})`);
+    console.log(`Trip planner at http://127.0.0.1:${port} (${live ? 'sample trips with private fare discovery and verification' : 'sample trips'})`);
   });
 }

@@ -2,7 +2,7 @@
 
 **Project 4 · Public travel app in discovery since December 14, 2026**
 
-The local build includes flexible trip search, baggage and transport-budget filters, and configurable SerpApi calendar, history, and seller checks. Results require a quote at least 35% below the recent average and within the selected budget. [Run the app](../README.md)
+The local build includes flexible sample trip search, baggage and transport-budget filters, and private fare-driven discovery with SerpApi Explore, Deals, calendar, history, and seller checks. Private live discovery now requires a verified outbound anchor at least 35% below Google’s reported typical one-way fare, plus a complete seller-priced circuit within the selected budget. See the [anchor-first implementation plan](anchor-flight-discovery-plan.md). The first three-request international discovery comparison identified 68 unique airports, with 55 found through the regional query. [Run the app](../README.md)
 
 Build a budget-friendly trip across multiple countries and get home on time. Start with a cheap flight from home or search from scratch. The planner can combine flights, buses, trains, ferries, and other supported services. It compares stop orders and flexible dates, then ranks feasible trips by the lowest observed cost across the full journey.
 

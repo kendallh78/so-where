@@ -107,21 +107,22 @@ function shift(date, days) {
 function daysBetween(a, b) {
   return (Date.parse(b) - Date.parse(a)) / day;
 }
-function localTime(instant, code) {
-  if (!clocks.has(code)) {
-    clocks.set(code, new Intl.DateTimeFormat("sv-SE", {
-      timeZone: places[code][2],
+function localTime(instant, code, destinations = places) {
+  const timeZone = destinations[code][2];
+  if (!clocks.has(timeZone)) {
+    clocks.set(timeZone, new Intl.DateTimeFormat("sv-SE", {
+      timeZone,
       dateStyle: "short",
       timeStyle: "short"
     }));
   }
-  return clocks.get(code).format(instant);
+  return clocks.get(timeZone).format(instant);
 }
-function utcTime(local, code) {
+function utcTime(local, code, destinations = places) {
   const target = Date.parse(local.replace(" ", "T") + "Z");
   let instant = target;
   for (let i = 0; i < 2; i++) {
-    instant += target - Date.parse(localTime(instant, code).replace(" ", "T") + "Z");
+    instant += target - Date.parse(localTime(instant, code, destinations).replace(" ", "T") + "Z");
   }
   return instant;
 }
@@ -188,7 +189,7 @@ function isoDate(date) {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || shift(date, 0) !== date) throw new Error("Enter a valid return date.");
   return date;
 }
-function criteria(input, now = today()) {
+function criteria(input, now = today(), { live = false } = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Enter your trip details.");
   const {
     region = "Anywhere",
@@ -216,7 +217,7 @@ function criteria(input, now = today()) {
   }
   const primary = new Set(selectedAreas.flatMap((name2) => regions[name2]));
   const canExtend = nearby && Array.isArray(allowed) && allowed.includes("Flight") && nearbyAirports(primary, maxHours).length > 0;
-  const maxCountries = primary.size ? Math.min(5, primary.size + Number(canExtend)) : 5;
+  const maxCountries = live || !primary.size ? 5 : Math.min(5, primary.size + Number(canExtend));
   const requestedCountries = input.countries ?? Math.min(3, maxCountries);
   let countries = requestedCountries;
   let countryMax;
@@ -389,13 +390,13 @@ function legOptions(from, to, useCalendar) {
   }
   return [{ mode: "Flight", hours, time: from === "BOS" ? "18:00" : "10:00", sources: [] }];
 }
-function matchesDestinationNights(legs, selectedAreas) {
+function matchesDestinationNights(legs, selectedAreas, areas = airportRegion) {
   if (!selectedAreas.length) return true;
   let inside = 0;
   let outside = 0;
   for (let i = 1; i < legs.length; i++) {
     const nights = daysBetween(legs[i - 1].arrive.slice(0, 10), legs[i].depart.slice(0, 10));
-    if (selectedAreas.includes(airportRegion[legs[i].from])) inside += nights;
+    if (selectedAreas.includes(areas[legs[i].from])) inside += nights;
     else outside += nights;
   }
   return outside === 0 || inside > outside;
@@ -489,7 +490,9 @@ function* countryLoops(request, useCalendar = false) {
     yield* visit(["BOS"], 0, false);
   }
 }
-function planSample(request, routes, acceptTrip = () => true) {
+function planSample(request, routes, acceptTrip = () => true, calendars, catalog) {
+  const destinations = catalog?.places ?? places;
+  const areas = catalog?.areaByAirport ?? airportRegion;
   const firstDay = Date.parse(request.start) / day;
   const lastDay = Date.parse(request.end) / day;
   const maxNights = request.duration + request.flex;
@@ -503,6 +506,7 @@ function planSample(request, routes, acceptTrip = () => true) {
     return dateStrings.get(value);
   };
   function priceFor(option, date) {
+    if (calendars) return { price: calendars.get(option.pair)?.get(iso(date)) ?? Infinity, baggageFee: 0 };
     if (option.mode !== "Flight") return { price: option.price, baggageFee: 0 };
     const instant = new Date(date * day);
     const bag = sampleBagFees[request.bag];
@@ -513,8 +517,10 @@ function planSample(request, routes, acceptTrip = () => true) {
   function pair(from, to) {
     const key = from + "-" + to;
     if (!pairs.has(key)) {
-      const options = legOptions(from, to, false).filter((option) => request.modes.includes(option.mode) && option.hours <= request.maxHours);
+      const candidates = catalog ? [{ mode: "Flight", hours: catalog.hours(from, to), time: from === "BOS" ? "18:00" : "10:00", sources: [] }] : legOptions(from, to, Boolean(calendars));
+      const options = candidates.filter((option) => request.modes.includes(option.mode) && option.hours <= request.maxHours && (!calendars || option.mode === "Flight")).map((option) => ({ ...option, pair: key }));
       const lower = Math.min(...options.map((option) => {
+        if (calendars) return Math.min(Infinity, ...calendars.get(key)?.values() ?? []);
         if (option.mode !== "Flight") return option.price;
         let best = Infinity;
         for (let date = firstDay; date <= Math.min(lastDay + maxNights, deadline); date++) best = Math.min(best, priceFor(option, date).price);
@@ -527,12 +533,19 @@ function planSample(request, routes, acceptTrip = () => true) {
   function legsOn(connection, date) {
     if (!connection.dates.has(date)) {
       const departure3 = iso(date);
+      const fixed = catalog?.fixedLegs?.get(connection.from + "-" + connection.to);
+      if (fixed) {
+        const legs2 = fixed.depart.slice(0, 10) === departure3 ? [{ leg: fixed, arrivalDay: Date.parse(fixed.arrive.slice(0, 10)) / day }] : [];
+        connection.dates.set(date, legs2);
+        return legs2;
+      }
       const legs = connection.options.flatMap((option) => {
         if (option.mode === "Ferry" && (departure3 < "2026-11-01" || departure3 > "2027-04-15")) return [];
         const depart = departure3 + " " + option.time;
-        const arrive = localTime(utcTime(depart, connection.from) + option.hours * 36e5, connection.to);
-        const arrivalDay = Date.parse(arrive.slice(0, 10)) / day;
         const { price, baggageFee } = priceFor(option, date);
+        if (!Number.isFinite(price)) return [];
+        const arrive = localTime(utcTime(depart, connection.from, destinations) + option.hours * 36e5, connection.to, destinations);
+        const arrivalDay = Date.parse(arrive.slice(0, 10)) / day;
         return [{ arrivalDay, leg: {
           from: connection.from,
           to: connection.to,
@@ -561,7 +574,7 @@ function planSample(request, routes, acceptTrip = () => true) {
     const byMode = /* @__PURE__ */ new Map();
     const suffix = [0];
     for (let i = connections.length - 1; i >= 0; i--) suffix.unshift(suffix[0] + connections[i].lower);
-    const mixed = request.selectedAreas.length && route.slice(1, -1).some((code) => !request.selectedAreas.includes(airportRegion[code]));
+    const mixed = request.selectedAreas.length && route.slice(1, -1).some((code) => !request.selectedAreas.includes(areas[code]));
     for (let origin = firstDay; origin <= lastDay; origin++) {
       const end = Math.min(origin + maxNights, deadline);
       if (end < origin + minNights) continue;
@@ -582,13 +595,13 @@ function planSample(request, routes, acceptTrip = () => true) {
               if (arrivalDay + (connections.length - index - 1) * request.minStay > end) continue;
               const total = state.total + leg.price;
               if (total + suffix[index + 1] > ceiling) continue;
-              const balance = mixed ? state.balance + (request.selectedAreas.includes(airportRegion[leg.from]) ? nights : -nights) : 0;
+              const balance = mixed ? state.balance + (request.selectedAreas.includes(areas[leg.from]) ? nights : -nights) : 0;
               const modeKey = state.modes + "/" + leg.mode;
               const legs = [...state.legs, leg];
               if (final) {
                 const length = arrivalDay - origin;
                 if (length < minNights || length > maxNights || mixed && balance <= 0) continue;
-                const candidate = { legs, nights: length, route, extended, total, currency: "USD", status: "sample" };
+                const candidate = { legs, nights: length, route, extended, total, currency: "USD", status: calendars ? "estimate" : "sample" };
                 if (!acceptTrip(candidate)) continue;
                 const previous = byMode.get(modeKey);
                 if (!previous || compare2(candidate, previous) < 0) byMode.set(modeKey, candidate);
@@ -610,8 +623,8 @@ function planSample(request, routes, acceptTrip = () => true) {
   }
   return results;
 }
-function plan(request, { routes, calendars, acceptTrip } = {}) {
-  if (!calendars) return planSample(request, routes, acceptTrip);
+function plan(request, { routes, calendars, acceptTrip, catalog } = {}) {
+  if (!calendars || catalog) return planSample(request, routes, acceptTrip, calendars, catalog);
   const candidates = /* @__PURE__ */ new Map();
   const step = 1;
   const dates = [.../* @__PURE__ */ new Set([request.start, request.end, ...Array.from({

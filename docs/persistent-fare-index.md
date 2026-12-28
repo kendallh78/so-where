@@ -21,7 +21,7 @@ Anywhere searches retain candidates per geographic subregion. Within each subreg
 
 The dollar-equivalent ranking heuristic is estimated total minus 0.45 times anchor dollar savings minus twice the anchor percentage discount, plus twice estimated travel hours. A region with a qualifying result receives a penalty of up to $320 (`min(320, 100 + 0.5 × estimated total)`), and a recently investigated or unsuccessful region receives up to $120 (`min(120, 0.25 × estimated total)`). The current unfinished region receives a $55 continuation preference. The values are transparent ranking parameters and may need calibration with future real observations. Targeted searches retain the existing cost-first behavior.
 
-The sort control now offers Best discoveries (default, using affordable verified results and a soft diversity preference for Anywhere), Lowest price, and Biggest discount. The last option sorts by verified anchor discount percentage. Sample fares without anchor evidence retain their price ordering.
+The [shared presentation ranking](../site/discoveries.js) groups reverse directions, keeps the cheapest trip in the initial five cards and increases the repeat-region penalty for Anywhere. Sample fares use the same score with zero savings terms. The sort control offers Best discoveries, Lowest price, Shortest travel time and, when verified comparisons are available, Biggest discount.
 
 ## Offline measurements
 

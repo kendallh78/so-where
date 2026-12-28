@@ -82,4 +82,4 @@ The earlier verified Saint Martin–Santo Domingo trip cost $430, with $505.13 m
 
 ## Reproducibility
 
-Run `node benchmarks/run-discovery.mjs` from the project root. The benchmark reads local saved reports under `.fare-usage/discovery/experiments/` and writes [machine-readable results](results-discount-adaptive.json). If those private reports are absent, it records archive replay as unavailable while still running the controlled and seeded fixtures. The frozen baseline policy is in [baseline-discovery.mjs](baseline-discovery.mjs).
+The [machine-readable results](results-discount-adaptive.json) preserve this earlier 24-market study. The current runner compares the [original](baseline-discovery.mjs) and [adaptive](adaptive-discovery.mjs) policies with the hybrid on the expanded 127-market suite. Run `node benchmarks/run-discovery.mjs --check` to validate that comparison against [results.json](results.json).

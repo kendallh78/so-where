@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install locked dependencies
+        run: |
+          test ! -e .env
+          test ! -e .fare-usage
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/app" -w /app node:22-bookworm-slim \
+            npm ci --no-audit --no-fund
+
+      - name: Test, compare offline benchmarks and build the sample portfolio
+        run: |
+          mkdir "$RUNNER_TEMP/portfolio"
+          docker run --rm --network none --read-only --tmpfs /tmp \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/app:ro" -v "$RUNNER_TEMP/portfolio:/portfolio" \
+            -w /app node:22-bookworm-slim sh -eu -c '
+              npm test
+              npm run benchmark:check
+              node scripts/build-pages.mjs /portfolio
+              node scripts/verify-pages.mjs /portfolio
+            '
+
+      - name: Upload the validated portfolio
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/portfolio
+
+  deploy:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy the validated artifact
+        id: pages
+        uses: actions/deploy-pages@v5

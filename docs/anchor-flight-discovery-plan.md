@@ -1,6 +1,6 @@
 # So… where? — deal-anchored discovery plan
 
-Status: revised and implemented offline. Live provider validation is pending. The current private discovery entry point is `anchor-discovery.mjs`.
+This design record explains the move from complete-trip discounts to outbound anchors. The [README](../README.md#private-flight-discovery) describes the current implementation. The [live experiments](../README.md#historical-live-experiments) include the $489 January route and the later March search with no verified anchors.
 
 ## Product direction
 
@@ -37,7 +37,7 @@ Google documents its Deals comparison as a median based on the lowest fares over
 
 The observations come from the private December 19 and 20, 2026 discovery comparison and worldwide audits. The existing offline tests and progressive benchmark remain valid for their original complete-itinerary objective.
 
-## Proposed pipeline
+## Discovery pipeline
 
 ### 1. Discover globally and reuse geographic observations
 
@@ -75,7 +75,7 @@ Keep the existing request checkpoints, in-flight deduplication, compatible fare 
 
 A hard 16-request maximum includes discovery, anchor checks, calendars and seller verification. Cached hits reduce provider calls. The planner may finish earlier if the evidence is insufficient or no complete feasible verification fits the remaining budget.
 
-The following is an illustrative cold-cache allocation for a two-country circuit using individually verified tickets and a qualifying anchor. One calendar and two exact provider calls per remaining flight are a conservative planning allowance.
+The following historical example predates Deals-first allocation. The current engine reserves two calls for the anchor and three per remaining flight of a minimum-country loop. For two countries, that leaves at most eight discovery requests on a cold search. The actual allocation depends on matching observations and remaining capacity.
 
 | Stage | Calls | Purpose |
 | --- | ---: | --- |
@@ -93,7 +93,7 @@ The production private endpoint now invokes the anchor engine. The original comp
 
 The first approved live evaluation should report explicit provider comparison fields and exact seller prices, the number of qualifying anchors and complete circuits, geographical coverage, absolute transportation costs, travel times, request allocation, and actual booking handoff behavior. The existing regression benchmarks remain relevant to their previous objective rather than establishing the new policy's success.
 
-## Live validation after review
+## Historical validation plan
 
 No SerpApi calls were made during implementation. After the offline work is complete and the user approves a new budget, run a staged real experiment. Begin with a small set of compatible, high-discount archived gateway leads and verify the exact anchor history first. If there is no qualifying anchor, stop without purchasing a complete itinerary quotation. If an anchor qualifies, price at least one viable circuit through its return home within the approved overall allowance of at most 16 requests. Report the exact number of new calls and credits, the anchor evidence, complete transportation price, travel times, geographic coverage, and seller handoff/checkout evidence. An absence of qualifying anchors is a valid experiment outcome, and is evidence against the source or the proposed qualification policy.
 

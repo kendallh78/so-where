@@ -201,4 +201,4 @@ The saved BOS → SXM → SDQ → BOS seller price of $430 had a 14.87% historic
 
 ## Reproducibility
 
-Run `node benchmarks/run-discovery.mjs --development-only` for development or `node benchmarks/run-discovery.mjs` for the complete benchmark. The latter writes [results.json](results.json) and [paired-markets.csv](paired-markets.csv). If local saved evidence is absent, the replay is marked unavailable. `npm test` runs the eligibility, caching, seller verification, exhaustive-reference and affordability regression tests. All 45 tests passed and the static portfolio build succeeded.
+Run `node benchmarks/run-discovery.mjs --check` to compare the full fixture run with [results.json](results.json) without accessing private archives or changing the baseline. For new JSON and CSV reports, use the [README commands](../README.md#reproduce-the-checks). The [paired results](paired-markets.csv) preserve the per-market comparisons. The original run passed 45 tests and the static build.

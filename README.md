@@ -1,162 +1,174 @@
-# So, Where?
+# So… Where?
 
-**Away for less.**
+[![CI](https://github.com/kendallh78/so-where/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kendallh78/so-where/actions/workflows/ci.yml) · [Try the sample portfolio](https://kendallh78.github.io/so-where/)
 
-A multi-country trip planner that searches for standout transport deals and builds a route back to Boston. It runs on Node 22 with no runtime dependencies. [Project plan](docs/project-plan.md)
+**Away for less.** So… Where? builds a multi-country trip from Boston and prices the return home. It compares departure dates, stop orders, stays and transport modes under a traveler's constraints. The private flight search spends a limited number of provider requests to find a discounted outbound flight and verify the rest of the journey.
 
-[Open the app on GitHub Pages](https://kendallh78.github.io/so-where/)
+| Mode | Data | What the price means |
+| --- | --- | --- |
+| Portfolio and default local preview | Bundled sample fares and schedules | Illustrative transport total. Booking buttons preview the handoff. |
+| Private **Check current prices** | Exact flights for a selected sample itinerary | A seller quote when available. This check has its own budget. |
+| Private **Search live deals** | Google Flights Deals, Explore, calendars, flights and booking options via SerpApi | A seller-priced round trip with a verified outbound discount of at least 35%. |
 
-## Run it
+## Run locally
+
+Use Node.js 22 and npm. There are no production package dependencies. The static build uses esbuild.
 
 ```sh
+npm ci
 npm start
 ```
 
-Open [the local preview](http://127.0.0.1:4175) and click **Let’s find out** to see sample fares, routes, and itinerary details. Edit files in `site/` and refresh to see your changes. Preview searches use zero SerpApi credits, even with a key in your environment.
+Open [localhost:4175](http://127.0.0.1:4175/) and choose **Let’s find out**. The default search covers anywhere, 2–3 countries and 14 nights with two nights of flexibility. **Describe your trip** translates supported phrases into editable filters using a local parser.
 
-Select one or more broad regions or expand them to choose individual areas. **Anywhere** clears the geographic selection. The selected regions form the preferred area, and a request such as “visit both Europe and North Africa” requires a stop in each.
+Live access requires a separate server launch with `--live` and a private `SERPAPI_API_KEY`. The live controls require confirmation. Normal searches, the portfolio and **What if…** use sample data even when a key exists. Keep credentials and the `.fare-usage/` directory outside the published site.
 
-**Countries** defaults to **2–3**. Choose an inclusive range or an exact count. A trip request can set the same preference with phrases such as “2–4 countries” or “at least three countries.” The planner respects the minimum and limits the upper end to the stops supported by the selected regions and minimum stay.
+## Architecture
 
-**Include nearby stops** lets a loop add one destination outside the selected areas when a supported connection fits and most destination nights stay inside the selection. **Stay within selected regions** keeps all stops inside the selected areas. The initial cross-region flight links include Lisbon and Barcelona to Casablanca, Rome to Istanbul, Istanbul to Cairo, Mexico City to Guatemala City, Tokyo and Seoul to Ho Chi Minh City, and Sydney to Phuket. These links seed calendar searches with estimated flight blocks. Exact dates, times, and seller prices still come from live quotes. [Royal Air Maroc](https://www.royalairmaroc.com/en/flights-from-lisbon-to-casablanca) · [Turkish Airlines](https://www.turkishairlines.com/en/flights-from-istanbul-to-cairo) · [Avianca](https://www.avianca.com/mx/es/vuelos-desde-ciudad-de-mexico-a-ciudad-de-guatemala) · [Vietnam Airlines](https://www.vietnamairlines.com/en-kr/flights-from-seoul-to-ho-chi-minh-city) · [Singapore Airlines](https://www.singaporeair.com/en-au/flights-from-sydney-to-phuket)
-
-The dotted world map stays full-width while you choose regions. Lime marks the selection and soft green dots identify nearby candidates with a supported connection. Search frames the supported gateways and opens the split results layout. Regional views use bundled public-domain [Natural Earth 1:110m country boundaries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). Routes connect the selected stops schematically.
-
-## Worldwide sample coverage
-
-The portfolio includes 48 destinations across all 14 subregions, with a local flight fare model based on approximate flight times and regional distances to supplement the original example fares. Illustrative date-dependent price factors and per-flight baggage fees allow comparison across departure windows, trip lengths and bag selections. The sample planner minimizes total transport cost across the permitted trip-length range, all eligible departure dates, stop orders, stay allocations and allowed transportation modes. Equal-cost options favor the requested trip length. All of these fares, connections and schedules are illustrative. The planner evaluates the supported departure windows against that model, including specific months, three- and six-month windows, and Whenever. Ground transport examples are limited to the curated connections. Requests may return no results when the constraints are infeasible.
-
-Every catalog destination has a bundled AI-generated travel illustration. The trip thumbnails cycle through the selected stops without contacting an image service.
-
-## What if…
-
-The initial search optimizes within the chosen requirements. **What if…** tests constraint sensitivity by changing one requirement at a time: a neighboring departure month, a trip length outside the allowed range, more or fewer countries, nearby regions, overnight transport, excluded transportation modes or a specifically requested destination. Every proactive proposal must actually require the indicated constraint change. Other requirements, including baggage and the return deadline, remain in effect.
-
-The panel appears only when it finds a meaningful opportunity. The sample significance rules include savings of at least $25 and 3% against the comparable constrained optimum, an additional country with a modest transport-price premium, extra nights with at most $25 in additional transport, or at least six hours saved with a modest premium. The modest premium is 10% of the comparable trip price, bounded between $75 and $150. Transport costs exclude accommodation and other travel expenses. Select a suggestion to compare the trips and ask a follow-up question.
-
-Ask a follow-up question about a different month, duration, region, price or connection. Questions within the original constraints remain available for comparing explicitly requested options. Budget analysis first checks the original optimum, then explores individual relaxations, and only tests combinations of a different month and another requirement if the single changes fall short. Preview a proposed change on the map, accept it or keep your current trip, and undo accepted changes. The selected itinerary retains its revised requirements.
-
-Ask whether the connections are realistic to retrieve dated, direction-specific operator evidence for the Lisbon–Barcelona bus, Barcelona–Paris train, and Phuket–Koh Lipe–Langkawi ferry connection. The source catalog distinguishes a published route or connection from exact ticket availability. Flights and other uncovered services report that their schedule evidence is unknown.
-
-All investigations run on sample data and consume zero SerpApi credits. The portfolio uses an offline rule-based question parser to interpret supported itinerary requests and invokes the optimizer or retrieves bundled connection evidence.
-
-### Sample evaluation
-
-For a reproducible 14-night target (two nights of flexibility), three-country Europe search departing in January 2027, with a reference date of December 18, 2026, the cheapest sample loop costs $754. Earlier in development, the weekly date sampling and route shortlist returned $841.
-
-| Request | Best tested sample outcome |
-| --- | --- |
-| Optimize within January and three countries | $754 |
-| Stay under $800 | The initial itinerary already qualifies |
-| Stay under $700 | $681, allowing two countries |
-| Stay under $670 | $666, allowing February and two countries |
-
-The tests compare the initial result against every feasible route and departure date in the fixture, and independently enumerate stay allocations for a smaller route. They verify that proactive suggestions actually violate an original preference and that tighter budgets trigger combined constraint investigations only when necessary. These are sample model outcomes.
-
-## Live discovery deal rules
-
-- The exact outbound anchor seller fare must be at least **35% below Google's reported typical fare** for the same one-way economy journey. Recalculate the discount using the provider's explicit comparison price and the matching current seller quote. A missing comparison price or nonmatching fare cannot receive the anchor badge. Google describes its comparison as a seasonally adjusted median of the cheapest fares over twelve months. The available shorter price history is separate supporting evidence. [Google Flights Deals methodology](https://support.google.com/travel/answer/16497283?hl=EN)
-- Show only feasible, fully seller-priced transportation circuits containing a qualifying anchor, including the return home. A selected transport budget is a hard ceiling. The anchor badge applies only to that dated flight, and complete transportation is priced separately.
-- Choose **No bag**, **Carry-on**, or **Checked bag** in the toolbar. Every requested allowance must be explicitly included in each eligible seller ticket. The anchor is quoted on the unfiltered comparison fare basis; its seller must confirm any requested baggage is included. Remaining carry-on searches use the provider’s bag filter. [Flight search parameters](https://serpapi.com/google-flights-api) · [Booking options](https://serpapi.com/google-flights-booking-options) · [Price history](https://serpapi.com/google-flights-price-insights)
-
-## Check a live flight quote
-
-For a dedicated live test, stop the preview and start the server with `--live` and `SERPAPI_API_KEY` in your local `.env`.
-
-```sh
-node --env-file=.env server.mjs --live
+```mermaid
+flowchart TD
+    UI["Browser · search, map and itinerary cards"]
+    UI -->|GitHub Pages| Bundle["sample-api.js · browser bundle"]
+    UI -->|Local preview| Server["server-core.mjs · local API"]
+    Bundle --> Samples["sample-trips.mjs · sample search"]
+    Server --> Samples
+    Samples --> Planner["planner.mjs · route and schedule optimization"]
+    Samples --> Alternatives["What if… · constraint changes and operator evidence"]
+    Alternatives --> Planner
+    Server -->|Confirmed private search| Budget["live-verify.mjs · request limits and reuse"]
+    Budget --> Discovery["anchor-discovery.mjs · candidate selection"]
+    Discovery <--> Index["fare-cache.mjs · private observation index"]
+    Discovery --> Planner
+    Discovery --> Provider["serpapi.mjs · fare and seller checks"]
+    Budget -->|Individual price check| Provider
+    Provider --> Fares["SerpApi · Google Flights and Travel"]
+    Planner --> Results["Eligible itineraries"]
+    Discovery --> Results
+    Results --> Cards["site/discoveries.js · ranking and grouping"]
+    Cards --> UI
 ```
 
-The portfolio and local preview calculate itineraries from sample fares. In private mode, click an all-flight trip with up to three destinations to expand it, then confirm **Check current prices**. The verifier checks that itinerary's exact flights and dates and shows a seller quote when available. A quote can differ from the sample price. [Booking options](https://serpapi.com/google-flights-booking-options)
+The [Pages builder](scripts/build-pages.mjs) copies `site/`, bundles the sample entry point and marks the HTML as sample mode. The browser uses the bundle for settings, searches and alternatives. The local server exposes private endpoints only when explicitly configured.
 
-Private mode reserves at most five outbound requests per check and 25 per UTC calendar month for this checkout. Reservations persist under the Git-ignored `.fare-usage/` directory across server restarts. The allowance counts attempted provider requests conservatively, and identical checks within ten minutes reuse the previous result in the running server.
+## How the optimizer works
 
-## Discover real flight deals privately
+### Sample search
 
-**Describe your trip** fills in search settings, including required destinations. Choose **Apply to search** to review them without spending credits. **Let’s find out** always runs a sample search. In private mode, **Search live deals** is a separate button in the header and requires confirmation. Click a trip summary to expand or collapse the itinerary. **What if…** appears at the bottom right of the map when a sample trip has a useful alternative.
+[The planner](planner.mjs) generates ordered loops through the supported catalog of 48 destinations in 14 subregions. It checks all eligible departures in the requested window, including rolling three- and six-month windows. A required stop, minimum stay, return deadline, baggage choice, transport budget or mode restriction can eliminate a candidate. With nearby destinations enabled, a loop can add one supported outside stop if most destination nights remain in the selected regions.
 
-- **Discovery:** Google Flights Deals supplies one-way comparison prices. Worldwide searches begin with Deals, then prioritize continental Deals queries wherever qualifying anchor evidence is missing. Explore is used selectively in areas with promising dated anchors to find complementary destinations. Compatible snapshots from the private persistent index are reused for up to six hours by default. New discovery calls reserve enough of the 16-request budget to verify a minimum-country itinerary.
-- **Anchor verification:** the engine checks the exact dated economy flight, rechecks the seller price against the Google comparison, and retains the matching ticket and booking handoff. Recent daily price observations support the evidence when available.
-- **Planning:** the dated optimizer locks the verified anchor and searches affordable multi-country loops through its return home. It updates candidate priorities after each observed directional calendar, rejecting unavailable routes and connecting fares that dominate the estimated trip cost. Regional connecting flights must satisfy both the user’s travel-time limit and a geographic journey-time screening bound before further seller checks.
-- **Verification:** each remaining ticket has a current eligible seller quote. The anchor is counted once in the complete transportation price. Greater search allowances extend the same investigation and retain verified alternatives. Repeated confirmed live searches can explore further while retaining quotes that remain valid. The interface shows the Google-attributed anchor discount, total transportation, actual geographic coverage and request count.
+For each route and departure, a dynamic program expands feasible legs and stay lengths. It keeps the cheapest partial schedule for each combination of arrival day, transport sequence, regional night balance and overnight status. A lower bound on the remaining legs prunes schedules that would exceed the price ceiling. Local timestamps are converted through the airports’ time zones. Equal totals favor the requested duration.
 
-A private discovery search reserves at most **16** outbound attempts, with a separate allowance of **200** attempts per UTC calendar month. The existing 25-attempt monthly allowance for individual fare verification leaves another 25 of the 250 monthly provider searches outside the app's allowances. Identical discovery requests reuse the result for ten minutes. Reservations persist in the ignored `.fare-usage/discovery/` directory. Actual search coverage depends on the provider and the available request budget. Flight discovery accepts two to five countries and requires flights to be enabled. Cold discovery may lack enough requests for a longer loop. Compatible cached calendars can fund additional legs. Ground transport fares and schedules remain illustrative in sample search. Newly discovered airports use a city label when a bundled illustration is unavailable. [Explore API](https://serpapi.com/google-travel-explore-api) · [Deals API](https://serpapi.com/google-flights-deals-api) · [Calendar API](https://serpapi.com/google-flights-calendar-api)
+The planner retains the best schedule per route and mode sequence. The sample search passes that pool to the ranking step before limiting the display to five cards. The bundled fare model varies flight prices by date, trip length and baggage. Bus, train and ferry examples use curated connections.
 
-### Persistent discovery index
+### Private flight discovery
 
-The private `.fare-usage/discovery/index/` directory keeps compatible timestamped discovery and calendar observations, regional investigation history, and route hints across restarts. `FARE_DISCOVERY_TTL_MS` and `FARE_CALENDAR_TTL_MS` set the freshness periods (defaults six hours and ten minutes). Seller prices and handoffs require fresh verification on a new itinerary. A private request with `refreshFares: true` or the audit runner's `--refresh` flag explicitly bypasses stored observations. Repeated confirmed live searches can use `exploreMore: true` to investigate additional routes while retaining recent valid results. Account balance reconciliation is stored separately under the ignored private usage directory.
+1. **Find candidates.** [Anchor discovery](anchor-discovery.mjs) starts with one-way Google Flights Deals and compatible regional observations. It prioritizes continental Deals queries where qualifying evidence is missing. Explore supplies potential onward destinations in promising regions. The engine filters out domestic airports and dates outside the requested window.
+2. **Verify the outbound flight.** [Seller verification](serpapi.mjs) requires a positive provider comparison price and a matching dated one-way economy fare for one adult in USD. It checks airline and stop count when supplied, rejects mismatched fare conditions and requires an eligible seller handoff. The seller price must be at most 65% of the comparison price. A requested bag must be confirmed on the ticket.
+3. **Build a complete loop.** [Route generation](discovery.mjs) retains up to 48 partial routes per depth, combining low-cost and discount-aware candidates. The search checks return calendars early, updates estimates as prices arrive and fixes the verified outbound leg in the dated planner. An internal fare above twice its estimate and more than half the projected total can eliminate the route. Internal flights must fit the user's time limit and the larger of 12 hours or three times the estimated flight time.
+4. **Price the full journey.** Every remaining flight needs a seller quote and booking handoff. The engine rechecks the schedule, budget and baggage, counts the anchor once and includes the return. Separate tickets carry a warning. A search can finish with zero qualifying trips.
 
-Anywhere searches prioritize regional candidates using affordable total cost, anchor percentage and dollar savings, travel time, and recently explored regions. The toolbar offers Best discoveries, Lowest price, and Biggest discount. See the [persistent-index implementation and offline measurements](docs/persistent-fare-index.md).
+The discount is `(Google typical fare − verified outbound fare) / Google typical fare`. The badge rounds down to a whole percentage. Google describes a comparison using the median of the cheapest fares over the preceding year for similar trips. Shorter observed price history is supporting evidence. [Google’s comparison method](https://support.google.com/travel/answer/16497283?hl=EN) · [Deals fields](https://serpapi.com/google-flights-deals-api)
 
-### Discovery experiment
+### Ranking and presentation
 
-On December 19, 2026, three real one-way searches departing Boston in January 2027 returned the following usable international airport coverage. Domestic United States airports were excluded.
+[Best discoveries](site/discoveries.js) balances total transport cost, outbound savings and travel time. A lower score wins.
 
-| Query | Unique airports | Countries or territories | Additional airports |
-| --- | ---: | ---: | ---: |
-| Explore, anywhere | 10 | 3 | 10 |
-| Explore, Europe | 55 | 23 | 55 |
-| Flights Deals, anywhere | 4 | 4 | 3 |
-| **Combined** | **68** | | **68** |
-
-The worldwide Explore and Deals searches returned North American and Caribbean destinations. The targeted search provided previously unseen European and Middle Eastern gateways. Worldwide Deals added a $198 one-way lead to Anguilla at a reported 46% discount. These are historical discovery observations, separate from a verified complete-trip price.
-
-Reproduce the comparison explicitly using up to three further requests:
-
-```sh
-node --env-file=.env scripts/compare-discovery.mjs --live
+```text
+score = total − 0.45 × outbound savings in USD − 200 × discount fraction + 2 × travel hours
 ```
 
-The comparison saves its report locally under `.fare-usage/discovery/experiments/`. Its gateway fares are dated leads and are subject to change.
+The savings terms are zero when a comparison is missing. For **Anywhere**, repeated subregions incur a growing penalty. Overlapping destinations add another penalty. The result set retains the cheapest qualifying trip, and opposite directions share a card. **Lowest price** and **Shortest travel time** rank the eligible pool directly. **Biggest discount** appears when verified comparisons are available.
 
-### End-to-end validation (December 19, 2026)
+**What if…** explores changes beyond the initial constraints. It compares a proposal with the corresponding constrained optimum and surfaces meaningful changes, such as savings of at least $25 and 3%. Budget questions test single changes before combining a different month with another constraint. The [evidence catalog](travel-evidence.mjs) distinguishes published connections from unknown or seasonal schedules.
 
-A subsequent January search from Boston expanded regional coverage to 275 distinct international airports across 13 supported subregions. It ranked 1,750 loop candidates and investigated two with dated flight calendars. One route had no return fare. Boston → Saint Martin → Santo Domingo → Boston returned a $430 complete transportation price with three individual seller booking handoffs ($98, $173 and $159). The individual prices also appeared in exact-date one-way searches. The three price histories shared 60 daily observations, with a combined mean of $505.13, so the 14.87% discount failed the 35% qualification rule.
+## Request budget and caching
 
-The experiment made 20 fare requests, two of which were cached, consuming 18 credits in total. It uncovered a provider response shape that exposes separately bookable tickets as `flight_1`, `flight_2` and subsequent fields. The verifier now handles that shape and can collect the separate-ticket price histories without re-querying seller offers. Checkout availability remains unverified.
+| Operation | Limit | Reuse |
+| --- | --- | --- |
+| Private discovery | 16 fare attempts per search, 200 per UTC month | Identical results for ten minutes. Explicit continuation can retain valid offers. |
+| Individual price check | 5 attempts per check, 25 per UTC month | Identical checks for ten minutes in the same process. |
+| Portfolio, sample preview, tests and CI | 0 fare attempts | Bundled data or deterministic fixtures. |
 
-An explicit, budgeted repeat of the continental and worldwide audit is available using:
+[Budget enforcement](live-verify.mjs) reserves a monthly slot before each new provider attempt, including failures. Identical concurrent lookups share an in-flight request within a process. A minimum two-country loop reserves two outbound lookups and three calls for each remaining leg, eight in total. The rest of the allowance funds discovery and additional candidates. The search records progress at 9, 12 and 16 requests.
+
+The [private index](docs/persistent-fare-index.md) persists timestamped discovery observations, directional calendars and route hints. `FARE_DISCOVERY_TTL_MS` defaults to six hours and `FARE_CALENDAR_TTL_MS` to ten minutes. Reuse requires compatible fare parameters and covering date ranges. A changed stay length can reuse one-way discovery while the planner recomputes the schedule. `refreshFares: true` bypasses stored estimates. A restart or expired quote requires new seller evidence.
+
+[Credit reconciliation](fare-accounting.mjs) compares local reservations with provider account balances before and after the search. Overlapping activity, delayed billing and monthly renewal can make the account delta ambiguous. The ledger keeps the original reservations.
+
+## Evaluation
+
+### Sample data
+
+With a reference date of December 18, 2026, the January 2027 Europe search for three countries and 14 ± 2 nights returned **$754** for Boston → Lisbon → Barcelona → Paris → Boston, using flights, bus and train. The earlier weekly date shortlist returned $841. The $800 target already fits. Reaching $700 required reducing the trip to two countries ($681). Reaching $670 required two countries and a February departure ($666). [Schedule and counterfactual tests](alternatives.test.mjs)
+
+For Anywhere, the January sample contained 645 travel options. The five cheapest options shared three Caribbean destinations. The current selection retained the $475 minimum and represented five subregions across five cards. A 12-month sample sweep retained the cheapest trip in every month with zero reverse duplicates. [Discovery tests](discoveries.test.mjs)
+
+### Synthetic benchmarks
+
+The historical benchmark compares four policies under a **35% complete-itinerary discount** rule. It requires at least seven shared historical dates and checks the typical price range. The current private search uses the outbound anchor rule described above. Its evidence comes from [focused offline tests](anchor-discovery.test.mjs) and the live observations below.
+
+The [fixture generator](benchmarks/fixtures.mjs) supplies seven controls, 40 development seeds (1000–1039) and 80 evaluation seeds (7000–7079). The [independent reference](benchmarks/exhaustive-reference.mjs) enumerates feasible route orders and schedules in each finite market. Each strategy sees the same simulated offers at 9, 12 and 16 requests. The progressive comparison reuses the earlier evaluation cohort.
+
+Of the 80 evaluation markets, 66 contained a qualifying trip. Discovery counts those markets where the policy returned a qualifying itinerary. Mean gap measures the price above the exhaustive minimum only where the policy found a deal. The policies can therefore have different gap denominators.
+
+| Request cap | Policy | Found / 66 | Mean gap | Exact minima | Qualifying routes | Simulated calls |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 9 | Hybrid | 33 | 33.8% | 7 | 33 | 629 |
+| 9 | Progressive | 33 | 33.8% | 7 | 33 | 631 |
+| 12 | Hybrid | 38 | 38.1% | 7 | 38 | 692 |
+| 12 | Progressive | 38 | 33.3% | 7 | 38 | 673 |
+| 16 | Original | 33 | 18.1% | 13 | 35 | 1,082 |
+| 16 | Discount-adaptive | 43 | 112.3% | 2 | 53 | 1,082 |
+| 16 | Hybrid | 45 | 15.3% | 20 | 70 | 1,157 |
+| 16 | Progressive | 51 | 23.2% | 17 | 75 | 1,150 |
+
+**Trade-offs.** The adaptive policy raised the missing-return control from $330 to $555 at 12 calls and the five-country control from $700 to $740 at 16. Hybrid restored both prices. Hybrid still lost seven markets to adaptive at 16 calls, and seed 7063 cost $509 more than the original at 12.
+
+Progressive retained every prior offer and request prefix across 254 adjacent budget comparisons, fixing the budget regressions in seeds 7001, 7025, 7026 and 7063. At 16 calls it gained eight markets and lost two relative to hybrid. Nine of 43 paired results cost more, with a worst increase of $254. Seed 7063 improved from $425 to $418 within the progressive sequence, while hybrid reached $378. All policies returned zero invalid results in the modeled runs.
+
+The focused anchor fixture returned one Caribbean trip on a cold search. Reopening the index saved seven discovery requests and retained that trip while adding two more, including a European route. A separate restart fixture reduced total requests from ten to seven and repriced the seller quote from $426 to $432. [Cache measurements](docs/persistent-fare-index.md)
+
+[Adaptive report](benchmarks/RESULTS-discount-adaptive.md) · [Hybrid report](benchmarks/RESULTS.md) · [Progressive report](benchmarks/RESULTS-progressive.md) · [Paired market data](benchmarks/paired-markets-progressive.csv)
+
+### Historical live experiments
+
+These Boston searches used different discovery scopes and qualification rules. Credits are historical account observations. The table includes the separate history follow-up in the first experiment. No checkout or purchase was verified.
+
+| Experiment | Gateways | Attempts / credits | Outcome |
+| --- | ---: | ---: | --- |
+| Dec 19, 2026 · January 2027 · complete-trip rule | 275 | 20 / 18 | $430 via Saint Martin and Santo Domingo. The 60-day mean was $505.13, so 14.87% failed the threshold. |
+| Dec 20 · January · progressive | 13 | 16 / 14 | Two complete quotes, cheapest $515. Insufficient historical evidence to qualify. |
+| Dec 21 · January · anchor-first | 344 | 16 / 13 | One $489 itinerary via Anguilla and Saint Martin. The $196 outbound against Google's $373 comparison qualified at 47%. The other tickets cost $93 and $200. |
+| Dec 22 · March 2027 · cold index | 223 | 8 / 7 | No qualifying anchor or complete quote. The targeted North America Deals query returned 77 of 88 rows outside the requested month. |
+
+An earlier discovery comparison found 68 distinct airports in three searches, including 55 from a targeted Europe query. The March audit used a previous allocation with six Explore queries. The current Deals-first allocation has offline coverage, and its live yield remains unknown. The [partial archive replay](benchmarks/RESULTS.md#cache-reuse-and-partial-real-data-replay) lacks many alternate fares and raw history series. Missing records limit what the replay can establish.
+
+## Reproduce the checks
 
 ```sh
-node --env-file=.env scripts/audit-live-discovery.mjs --live
-```
-
-The current script runs a single anchor-first worldwide search with a 16-request ceiling and uses the free [account balance endpoint](https://serpapi.com/account-api). It preserves route rejection reasons, calendars, seller responses and historical price evidence in the ignored experiment directory.
-
-
-Airport coordinates and time zones are from the MIT-licensed [airportsdata database](https://github.com/mborsetti/airportsdata), with region classification adapted from [UN M49](https://unstats.un.org/unsd/methodology/m49/overview/). The bundled license is in `data/airports.LICENSE`.
-
-## Offline discovery strategy evaluation
-
-The earlier complete-itinerary discovery engine prioritized estimated complete transportation cost, incorporating bounded discount signals and a reserve for complete seller quotation. It checks return feasibility first, re-ranks after calendar observations, and explores additional areas when the available evidence warrants it. Compatible, fresh discovery and covering one-way calendar responses are reused across private searches; exact seller verification stays fresh across searches. Its mandatory 35% complete-trip discount and historical coverage requirements remain the evaluation objective for the historical benchmarks. The current private live engine follows the [provider-attributed anchor qualification plan](docs/anchor-flight-discovery-plan.md).
-
-Run the offline comparison with:
-
-```sh
-node benchmarks/run-discovery.mjs
-```
-
-The benchmark prohibits network calls, compares both frozen discovery policies with the affordability-first hybrid, and independently enumerates each simulated market to establish the cheapest qualifying itinerary. It exercises seven targeted cases and 120 deterministic markets (40 development, 80 held-out) at 9, 12 and 16 requests, and replays available observations from the saved real-world audit. See [measured results and limitations](benchmarks/RESULTS.md). The prior progressive policy follows fixed 9-, 12- and 16-request checkpoints and retains previously verified qualifying alternatives. Concurrent identical provider calls share one in-flight request, and explicit repeat searches after quote-cache expiry recheck the old itineraries within their new request allowance. The same markets can be used to compare the progressive policy against the frozen hybrid:
-
-```sh
-node benchmarks/run-discovery.mjs --progressive
-```
-
-See the [progressive benchmark](benchmarks/RESULTS-progressive.md) and [paired results](benchmarks/paired-markets-progressive.csv).
-
-## Repository layout
-
-- `site/` contains the site's HTML, CSS, browser JavaScript, and map assets.
-- `server.mjs` runs the local preview. `server-core.mjs` serves sample results and accepts private discovery and fare checks when started in live mode.
-- `planner.mjs` handles trip planning. `discovery.mjs` provides route ranking and the prior complete-trip discovery policy, `anchor-discovery.mjs` runs current anchor-first searches, and `live-verify.mjs` budgets provider calls through `serpapi.mjs`.
-- `constraint-alternatives.mjs` evaluates changes to search requirements, `alternatives.mjs` handles explicit itinerary questions, and `travel-evidence.mjs` retrieves the bundled operator evidence.
-- `scripts/build-pages.mjs` takes an output directory and bundles the planner for GitHub Pages. The public site runs sample searches in the browser with zero provider calls.
-- `planner.test.mjs` covers trip planning and fare checks using fixtures. `docs/project-plan.md` records the discovery plan.
-
-## Verify
-
-```sh
+npm ci
 npm test
+npm run benchmark:check
+out=$(mktemp -d)
+node scripts/build-pages.mjs "$out"
+node scripts/verify-pages.mjs "$out"
 ```
 
-The tests run without a key and cover vague requests, country counts, transport filters, seasonal schedules, date constraints, itinerary alternatives, evidence retrieval, fare discovery, coverage gaps, separate-ticket comparisons, and the SerpApi selection and booking flow with fixture responses.
+The regression command runs both comparisons against the checked-in per-market measurements, summary statistics and reuse results. It skips private archive replay and leaves the baselines untouched. To generate new JSON and CSV reports in a separate directory, use the commands below. These report runs can also replay existing local archives when available.
+
+```sh
+reports=$(mktemp -d)
+node benchmarks/run-discovery.mjs --output-dir="$reports"
+node benchmarks/run-discovery.mjs --progressive --output-dir="$reports"
+```
+
+[GitHub Actions](.github/workflows/ci.yml) validates every push and pull request. Dependency installation uses the lockfile. The test suite, benchmarks, static build and bundle check run in a network-disabled Node container with a read-only checkout, no fare credentials and no private data mount. Only a successful push to `main` uploads the validated sample artifact. The Pages job deploys that artifact directly, with no second build.
+
+## Limitations and sources
+
+- Boston is the fixed origin. Sample schedules and prices are illustrative. Live discovery covers flights only. Accommodation, meals and local expenses are outside the totals.
+- A bounded route shortlist, missing calendars, expensive connections and scarce seller evidence can hide a cheaper trip. A cache hit can also omit leads that a new query would surface. The 16-request ceiling can leave longer loops unverified.
+- The exhaustive reference establishes an optimum only in its simulated markets. The live experiments are sparse, and seller handoffs can expire or change price.
+- Airport coordinates and time zones come from [airportsdata](https://github.com/mborsetti/airportsdata) ([license](data/airports.LICENSE)). Regions use [UN M49](https://unstats.un.org/unsd/methodology/m49/overview/). The map uses [Natural Earth boundaries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). Destination illustrations are AI-generated.
+
+[Original product research](docs/project-plan.md) · [Anchor policy history](docs/anchor-flight-discovery-plan.md) · [Persistent index details](docs/persistent-fare-index.md)

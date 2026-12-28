@@ -1,4 +1,6 @@
-# So, Where?
+# So… Where? · Original project plan
+
+This document records the initial product goals, provider research and proposed trial. See the [README](../README.md) for the implemented architecture, current limits and evaluation results.
 
 **Project 4 · Public travel app in discovery since December 14, 2026**
 
@@ -89,7 +91,7 @@ An illustrative SerpApi budget is five searches to verify an exact-date flight-o
 
 **Discovery exit.** Choose a recurring setup once it repeatedly returns complete loops within the date and mode constraints, hands off to matching seller itineraries, and fits the $0 fare-data target at measured pilot volume. Verify which mixed-mode corridors can be priced and booked repeatedly, and publish that coverage. Price an equivalent flight-only trip manually in Google Flights for each pilot comparison, using the same origin, acceptable destinations, date window, stay requirements, and luggage. Compare both totals at the time of the check and record extra travel time and cases where flying is cheaper. Establish that permitted scans can surface leads for the feed and alerts and that a separate check catches stale fares.
 
-**Current blocker.** This workspace has no fare API credentials configured. The capabilities above come from public documentation. Live coverage, freshness, click-through price agreement, and recurring costs are still unmeasured.
+**At the planning stage**, the provider comparison relied on public documentation. Later [live experiments](../README.md#historical-live-experiments) measured coverage and request costs. Checkout price agreement remains unverified.
 
 ## How it meets the original project goals
 

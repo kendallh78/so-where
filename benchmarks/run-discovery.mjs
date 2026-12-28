@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discoverTrips as original } from './baseline-discovery.mjs';
@@ -16,9 +17,11 @@ delete process.env.SERPAPI_API_KEY;
 const progressiveOnly = process.argv.includes('--progressive');
 const policies = progressiveOnly ? { hybrid, progressive } : { original, adaptive, hybrid };
 const developmentOnly = process.argv.includes('--development-only');
+const check = process.argv.includes('--check');
+if (check && developmentOnly) throw new Error('--check requires the full fixture suite');
 const outputArgument = process.argv.find(arg => arg.startsWith('--output-dir='));
 const outputDirectory = outputArgument ? resolve(outputArgument.slice('--output-dir='.length)) : fileURLToPath(new URL('.', import.meta.url));
-await mkdir(outputDirectory, { recursive: true });
+if (!check) await mkdir(outputDirectory, { recursive: true });
 
 function metrics(result, audit, calls, scenario, oracle) {
   const invalid = [];
@@ -53,6 +56,7 @@ async function run(engine,scenario,cap,oracle,cache){
   const result=await engine(scenario.details,fixtureProvider(scenario,calls),referenceDate,cap,{audit,fareCache:cache});
   if(calls.length>cap)throw new Error('Benchmark request ceiling violated');
   const measurement = metrics(result,audit,calls,scenario,oracle);
+  if (measurement.invalidResults) throw new Error(`Invalid itinerary in ${scenario.name} at ${cap} requests`);
   if (progressiveOnly) {
     measurement.offerKeys = result.trips.map(trip => JSON.stringify([trip.route, trip.total, trip.seller,
       trip.legs.map(leg => [leg.depart, leg.arrive, leg.flightNumbers]), Boolean(trip.legBookings)]));
@@ -126,7 +130,7 @@ const development=await evaluate(developmentSeeds.map(generatedMarket));
 const heldOut=developmentOnly?[]:await evaluate(evaluationSeeds.map(generatedMarket));
 let archive=null;
 let reuse=null;
-if(!developmentOnly){
+if(!developmentOnly && !check){
   try{
     const saved=await archivedReplay('.fare-usage/discovery/experiments');
     const output={};
@@ -137,6 +141,8 @@ if(!developmentOnly){
     }
     archive={...output,observedOutcome:saved.observedOutcome,limitations:saved.limitations};
   }catch(error){archive={unavailable:error.message};}
+}
+if(!developmentOnly){
   const selected=cases.find(s=>s.name.includes('broadly discounted'));
   const wider={...selected,details:{...selected.details,duration:16}};
   const narrower={...selected,details:{...selected.details,duration:14}};
@@ -149,8 +155,30 @@ if(!developmentOnly){
 }
 const summary={targeted:summarize(targeted),development:summarize(development),heldOut:summarize(heldOut)};
 const results={offline:true,progressive:progressiveOnly,seeds:{development:developmentSeeds,heldOut:evaluationSeeds},summary,targeted,development,heldOut,archive,reuse};
-await writeFile(join(outputDirectory, progressiveOnly ? 'results-progressive.json' : developmentOnly ? 'development-results.json' : 'results.json'),JSON.stringify(results,null,2)+'\n');
-if(!developmentOnly){
+const filename = progressiveOnly ? 'results-progressive.json' : developmentOnly ? 'development-results.json' : 'results.json';
+if (check) {
+  // Compare recorded metrics, allowing additional audit fields in newer checkpoint traces.
+  const baseline = JSON.parse(await readFile(new URL(filename, import.meta.url), 'utf8'));
+  function compareRecorded(actual, expected, path) {
+    if (Array.isArray(expected)) {
+      assert.equal(actual.length, expected.length, path);
+      expected.forEach((item, i) => compareRecorded(actual[i], item, `${path}[${i}]`));
+    } else if (expected && typeof expected === 'object') {
+      for (const [key, value] of Object.entries(expected)) compareRecorded(actual[key], value, `${path}.${key}`);
+    } else {
+      assert.equal(actual, expected, `${path}: expected ${expected}, got ${actual}`);
+    }
+  }
+  for (const cohort of ['targeted', 'development', 'heldOut']) {
+    compareRecorded(results[cohort], baseline[cohort], cohort);
+  }
+  compareRecorded(reuse, baseline.reuse, 'reuse');
+  compareRecorded(summary, baseline.summary, 'summary');
+  console.log(`Matched ${filename}: ${targeted.length + development.length + heldOut.length} market/budget pairs and cache reuse. No archive read.`);
+} else {
+  await writeFile(join(outputDirectory, filename),JSON.stringify(results,null,2)+'\n');
+}
+if(!check && !developmentOnly){
   const headers=['cohort','name','seed','kind','cap','oracle_best','oracle_qualifying_routes'];
   for(const name of Object.keys(policies))headers.push(...['best_price','gap_percent','qualifying_routes','missed_deals','requests','areas','countries','discovered_areas','invalid'].map(field=>name+'_'+field));
   headers.push(...(progressiveOnly ? ['progressive_minus_hybrid','progressive_lost_hybrid_deal','prefix_preserved','lost_prior_offers'] : ['hybrid_minus_original','hybrid_minus_adaptive','hybrid_lost_original_deal','hybrid_lost_adaptive_deal']));
@@ -172,5 +200,5 @@ if(!developmentOnly){
 function compact(cohort){
   return Object.fromEntries(Object.entries(cohort).map(([cap,group])=>[cap,Object.fromEntries(Object.entries(group).map(([name,value])=>[name,name.includes('Vs')?{paired:value.paired,moreExpensive:value.moreExpensive,cheaper:value.cheaper,lost:value.lostDeal,gained:value.gainedDeal,worst:value.worstRegression}:value]))]));
 }
-console.log(JSON.stringify({development:compact(summary.development),heldOut:developmentOnly?undefined:compact(summary.heldOut),
+if (!check) console.log(JSON.stringify({development:compact(summary.development),heldOut:developmentOnly?undefined:compact(summary.heldOut),
   named:targeted.filter(row=>(row.name==='missing return calendar'&&row.cap===12)||(row.name.includes('five countries')&&row.cap===16)).map(row=>({name:row.name,cap:row.cap,reference:row.reference.bestPrice,original:row.original?.bestPrice,adaptive:row.adaptive?.bestPrice,hybrid:row.hybrid.bestPrice,progressive:row.progressive?.bestPrice}))},null,2));

@@ -73,4 +73,4 @@ The existing compatible-cache experiment reproduced 15 requests and two qualifyi
 - The optional `--worldwide-only` audit mode caps a single explicitly authorized worldwide live search at 16 fare requests, without the five separate continental scans. Live seller availability and booking handoffs have yet to be checked against fresh provider data.
 - Zero SerpApi credits were consumed in this work. The local monthly discovery ledger still contains the original 23 reservations.
 
-Reproduce the comparison with `node benchmarks/run-discovery.mjs --progressive`. The runner rejects network requests and independently validates every returned simulated itinerary.
+Reproduce the comparison with `node benchmarks/run-discovery.mjs --progressive --check`. The runner rejects network requests, independently validates every returned simulated itinerary and checks the recorded measurements without reading private archives. See the [README](../README.md#reproduce-the-checks) for report generation.

@@ -490,7 +490,7 @@ function* countryLoops(request, useCalendar = false) {
     yield* visit(["BOS"], 0, false);
   }
 }
-function planSample(request, routes, acceptTrip = () => true, calendars, catalog) {
+function planSample(request, routes, acceptTrip = () => true, calendars, catalog, allCandidates) {
   const destinations = catalog?.places ?? places;
   const areas = catalog?.areaByAirport ?? airportRegion;
   const firstDay = Date.parse(request.start) / day;
@@ -569,7 +569,7 @@ function planSample(request, routes, acceptTrip = () => true, calendars, catalog
   })).map((entry) => ({ ...entry, lower: entry.pairs.reduce((sum, connection) => sum + connection.lower, 0) })).filter((entry) => Number.isFinite(entry.lower)).sort((a, b) => a.lower - b.lower);
   const compare2 = (a, b) => a.total - b.total || Math.abs(a.nights - request.duration) - Math.abs(b.nights - request.duration);
   for (const { route, extended, pairs: connections, lower } of ranked) {
-    const ceiling = Math.min(request.budget ?? Infinity, results.length === 5 ? results.at(-1).total : Infinity);
+    const ceiling = Math.min(request.budget ?? Infinity, !allCandidates && results.length === 5 ? results.at(-1).total : Infinity);
     if (lower > ceiling) break;
     const byMode = /* @__PURE__ */ new Map();
     const suffix = [0];
@@ -618,13 +618,15 @@ function planSample(request, routes, acceptTrip = () => true, calendars, catalog
       }
     }
     results.push(...byMode.values());
-    results.sort(compare2);
-    results.splice(5);
+    if (!allCandidates) {
+      results.sort(compare2);
+      results.splice(5);
+    }
   }
-  return results;
+  return allCandidates ? results.sort(compare2) : results;
 }
-function plan(request, { routes, calendars, acceptTrip, catalog } = {}) {
-  if (!calendars || catalog) return planSample(request, routes, acceptTrip, calendars, catalog);
+function plan(request, { routes, calendars, acceptTrip, catalog, allCandidates = false } = {}) {
+  if (!calendars || catalog) return planSample(request, routes, acceptTrip, calendars, catalog, allCandidates);
   const candidates = /* @__PURE__ */ new Map();
   const step = 1;
   const dates = [.../* @__PURE__ */ new Set([request.start, request.end, ...Array.from({
@@ -1152,7 +1154,9 @@ function exploreTrip({ search, trip, question = "" }, now = today()) {
 var sampleSettings = { places, regions, regionGroups, regionConnections, minimumDealDiscount, live: false, preview: true };
 function sampleSearch(details, now) {
   const options = criteria(details, now);
-  return { trips: plan(options), reason: "preview", options };
+  const trips = plan(options, { allCandidates: true });
+  for (const trip of trips) trip.discoveryArea = airportRegion[trip.route[1]];
+  return { trips, reason: "preview", options };
 }
 export {
   exploreTrip,

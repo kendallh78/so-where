@@ -4,6 +4,7 @@ export const siteFiles = {
   '/': ['index.html', 'text/html'],
   '/style.css': ['style.css', 'text/css'],
   '/app.js': ['app.js', 'text/javascript'],
+  '/discoveries.js': ['discoveries.js', 'text/javascript'],
   '/map.js': ['map.js', 'text/javascript'],
   '/launch.js': ['launch.js', 'text/javascript'],
   '/launch-art.js': ['launch-art.js', 'text/javascript'],

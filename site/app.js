@@ -1,4 +1,5 @@
 import { setMapSearching, showRoute, transportIcons } from './map.js';
+import { rankDiscoveries, travelMinutes } from './discoveries.js';
 
 const form = document.querySelector('#search');
 const prompt = document.querySelector('#prompt');
@@ -104,14 +105,19 @@ function createDropdown(select) {
   const menu = node('div', null, 'dropdown-menu');
   menu.setAttribute('role', 'listbox');
   menu.setAttribute('aria-label', name);
-  const options = Array.from(select.options, (option) => {
+  const buttons = Array.from(select.options, (option) => {
     const button = node('button', option.label);
     button.type = 'button';
     button.value = option.value;
     button.setAttribute('role', 'option');
     return button;
   });
+  let options;
   function sync() {
+    options = buttons.filter((button, index) => {
+      button.hidden = select.options[index].hidden;
+      return !button.hidden;
+    });
     value.textContent = select.selectedOptions[0].label;
     trigger.setAttribute('aria-label', `${name}: ${value.textContent}`);
     trigger.title = value.textContent;
@@ -130,7 +136,7 @@ function createDropdown(select) {
     trigger.focus();
   }
   trigger.append(value);
-  menu.append(...options);
+  menu.append(...buttons);
   picker.append(trigger, menu);
   select.after(picker);
   select.closest('.search-field')?.classList.add('dropdown-field');
@@ -147,7 +153,7 @@ function createDropdown(select) {
     if (select.disabled) event.preventDefault();
   });
   picker.addEventListener('toggle', () => {
-    if (picker.open) options[select.selectedIndex].focus();
+    if (picker.open) options.find(button => button.value === select.value)?.focus();
   });
   picker.addEventListener('focusout', (event) => {
     if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
@@ -703,10 +709,6 @@ function arrow() {
   return icon('M4 12h15m-6-6 6 6-6 6');
 }
 
-function travelMinutes(trip) {
-  return Math.round(trip.legs.reduce((hours, leg) => hours + leg.hours, 0) * 60);
-}
-
 function formatTravel(minutes) {
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
@@ -722,6 +724,23 @@ function transport(trip, includeText) {
 }
 
 function updateTripCard(group, trip) {
+  if (group.route !== trip.route) {
+    group.route = trip.route;
+    const route = trip.route.slice(1, -1);
+    group.title.replaceChildren();
+    for (const [index, code] of route.entries()) {
+      if (index) {
+        const separator = arrow();
+        separator.classList.add('stop-arrow');
+        group.title.append(separator);
+      }
+      group.title.append(node('span', destinationName(code)));
+    }
+    group.nearby.hidden = !trip.extended;
+    const photo = destinationThumbnail(route);
+    if (group.photo) group.photo.replaceWith(photo);
+    group.photo = photo;
+  }
   const last = trip.legs.at(-1);
   const depart = shortDate.format(new Date(trip.legs[0].depart.slice(0, 10)));
   const arrive = shortDate.format(new Date(last.arrive.slice(0, 10)));
@@ -731,7 +750,7 @@ function updateTripCard(group, trip) {
   group.totalLabel.hidden = !trip.anchorDeal;
   group.cheapestBadge.hidden = results.length <= 1 || trip.total !== group.cheapest;
   group.discount.textContent = quoteExpired(trip) ? 'Fare quote expired' : trip.anchorDeal ? `${trip.anchorDeal.discount}% below Google typical fare · ${trip.anchorDeal.from} → ${trip.anchorDeal.to}` : trip.deal ? `${trip.deal.discount}% below average` : '';
-  const faster = group.options.filter((other) => travelMinutes(other) < travelMinutes(trip) && other.total > trip.total)
+  const faster = group.options.filter((other) => other.route.join('/') === trip.route.join('/') && travelMinutes(other) < travelMinutes(trip) && other.total > trip.total)
     .sort((a, b) => travelMinutes(a) - travelMinutes(b) || a.total - b.total)[0];
   group.tradeoff.hidden = !faster;
   if (faster) {
@@ -1015,21 +1034,12 @@ function renderGroup(options, cheapest) {
   const header = node('div', null, 'trip-card-header');
   const trigger = node('button', null, 'trip-overview');
   trigger.type = 'button';
-  const route = options[0].route.slice(1, -1);
   const title = node('span', null, 'stops');
-  for (const [index, code] of route.entries()) {
-    if (index) {
-      const separator = arrow();
-      separator.classList.add('stop-arrow');
-      title.append(separator);
-    }
-    title.append(node('span', destinationName(code)));
-  }
+  const nearby = node('span', 'Includes a nearby stop', 'trip-summary');
   const heading = node('span', null, 'trip-heading');
   const summary = node('span', null, 'trip-summary');
   const meta = node('span', null, 'trip-meta');
-  heading.append(title, summary, meta);
-  if (options[0].extended) heading.append(node('span', 'Includes a nearby stop', 'trip-summary'));
+  heading.append(title, summary, meta, nearby);
   const overviewPrice = node('span', null, 'overview-price');
   const cheapestBadge = node('small', 'Cheapest', 'cheapest-badge');
   const amount = node('strong', null, 'price');
@@ -1041,6 +1051,7 @@ function renderGroup(options, cheapest) {
   trigger.append(heading, overviewPrice, chevron);
   const choices = node('div', null, 'choices');
   const radios = [];
+  const directions = options.some(trip => trip.route.join('/') !== options[0].route.join('/'));
   for (const trip of options) {
     const choice = node('label', null, 'choice');
     const radio = node('input');
@@ -1052,6 +1063,10 @@ function renderGroup(options, cheapest) {
     });
     radios.push([trip, radio]);
     const copy = node('span', null, 'choice-copy');
+    if (directions) {
+      choice.classList.add('direction-choice');
+      copy.append(node('strong', trip.route.slice(1, -1).map(destinationName).join(' → '), 'choice-route'));
+    }
     copy.append(transport(trip, true), node('small', formatTravel(travelMinutes(trip))));
     const price = node('span', null, 'deal-price');
     const priceLabel = trip.status === 'sample' ? 'Sample fare' : trip.anchorDeal ? `${trip.anchorDeal.discount}% below Google typical anchor fare` : trip.deal ? `${trip.deal.discount}% below average${trip.legBookings ? ' · Individual tickets' : ''}` : 'Verified transport';
@@ -1068,7 +1083,7 @@ function renderGroup(options, cheapest) {
   const tradeoff = node('p', null, 'trip-tradeoff');
   if (options.length > 1) content.append(choices, tradeoff);
   content.append(detailBody);
-  const group = { card, trigger, content, summary, meta, amount, cheapestBadge, discount, totalLabel, cheapest,
+  const group = { card, trigger, content, title, nearby, summary, meta, amount, cheapestBadge, discount, totalLabel, cheapest,
     tradeoff, options, radios, detailBody, current: options[0] };
   updateTripCard(group, group.current);
   trigger.addEventListener('click', () => {
@@ -1078,7 +1093,7 @@ function renderGroup(options, cheapest) {
     setBookingExpanded(group, expanded);
     if (!expanded) displayTripOnMap(group.current);
   });
-  header.append(destinationThumbnail(route), trigger);
+  header.append(group.photo, trigger);
   card.append(header, content);
   return group;
 }
@@ -1086,30 +1101,33 @@ function renderGroup(options, cheapest) {
 function renderResults(preferred) {
   clearTimeout(bookingExpiryTimer);
   clearInterval(thumbnailTimer);
-  const byRoute = new Map();
-  const ordered = results.slice().sort((a, b) => {
-    if (sort.value === 'discount') return (b.anchorDeal?.discount ?? 0) - (a.anchorDeal?.discount ?? 0) || a.total - b.total;
-    if (sort.value === 'best' && a.discoveryRank !== undefined && b.discoveryRank !== undefined) return a.discoveryRank - b.discoveryRank;
-    return a.total - b.total;
-  });
-  for (const trip of ordered) {
-    const key = trip.route.join('/');
-    if (!byRoute.has(key)) byRoute.set(key, []);
-    byRoute.get(key).push(trip);
+  const discount = sort.querySelector('[value="discount"]');
+  discount.hidden = !results.some(trip => trip.anchorDeal && !quoteExpired(trip));
+  if (discount.hidden && sort.value === 'discount') sort.value = 'best';
+  const ranked = rankDiscoveries(results, sort.value, !lastSearch?.selectedRegions?.length);
+  const visible = ranked.slice(0, 5);
+  const chosen = preferred && ranked.find(options => options.includes(preferred));
+  const cheapest = results.reduce((min, trip) => Math.min(min, trip.total), Infinity);
+  if (chosen && !visible.includes(chosen)) {
+    const replace = visible.findLastIndex(options => options[0].total !== cheapest);
+    visible[replace < 0 ? 4 : replace] = chosen;
   }
-  const cheapest = Math.min(...ordered.map((trip) => trip.total));
-  groups = [...byRoute.values()].map((options) => renderGroup(options, cheapest));
-  resultsTitle.textContent = ordered.length ? 'Here’s what’s out there.' : 'Standout deals';
+  groups = visible.map(options => renderGroup(options, cheapest));
+  resultsTitle.textContent = results.length ? 'Here’s what’s out there.' : 'Standout deals';
   trips.replaceChildren(...groups.map(({ card }) => card));
-  sort.disabled = !ordered.length;
+  sort.disabled = !results.length;
   sortDropdown.sync();
-  selectTrip(ordered.includes(preferred) ? preferred : ordered[0] ?? null);
+  selectTrip(chosen ? preferred : visible[0]?.[0] ?? null);
+}
+
+function resultCount() {
+  const routes = `${groups.length} ${groups.length === 1 ? 'route' : 'routes'}`;
+  const count = groups.reduce((sum, group) => sum + group.options.length, 0);
+  return `${routes} · ${count} ${count === 1 ? 'travel option' : 'travel options'}`;
 }
 
 function updateSampleScope() {
-  const routes = `${groups.length} ${groups.length === 1 ? 'route' : 'routes'}`;
-  const options = `${results.length} ${results.length === 1 ? 'travel option' : 'travel options'}`;
-  scope.textContent = results.length ? `${routes} · ${options} · Sample fares` : 'Sample fares';
+  scope.textContent = results.length ? `${resultCount()} · Sample fares` : 'Sample fares';
 }
 
 function emptyResults(title, message) {
@@ -1118,8 +1136,9 @@ function emptyResults(title, message) {
   trips.replaceChildren(block);
 }
 
-function showLoading() {
+function showLoading(live) {
   searchLoading = true;
+  if (!live) submit.setAttribute('aria-busy', 'true');
   setMapSearching(true);
   results = [];
   renderResults();
@@ -1143,6 +1162,7 @@ function showLoading() {
 function finishLoading() {
   if (!searchLoading) return;
   searchLoading = false;
+  submit.removeAttribute('aria-busy');
   tripRequest.hidden = Boolean(selected);
   setMapSearching(false);
 }
@@ -1191,7 +1211,7 @@ async function search(live = false) {
     tripRequest.open = false;
     submittedRegion = regionSelection().label;
     searchedRegion = submittedRegion;
-    showLoading();
+    showLoading(live);
     const loadingTime = !sampleApi && new URLSearchParams(window.location.search).has('preview-loading') ? 6000 : 2600;
     const [result] = await Promise.all([
       post(live ? '/api/discover' : '/api/search', live && lastLiveSearch === JSON.stringify(options) ? { ...options, exploreMore: true } : options),
@@ -1213,9 +1233,6 @@ async function search(live = false) {
       : 'Live transportation quotes · Anchor savings based on Google Flights’ reported typical fare. Prices can change.';
     results = result.trips;
     renderResults();
-    const routes = `${groups.length} ${groups.length === 1 ? 'route' : 'routes'}`;
-    const optionsCount = `${results.length} ${results.length === 1 ? 'travel option' : 'travel options'}`;
-    const resultCount = results.length ? `${routes} · ${optionsCount}` : '';
     if (result.reason === 'preview') {
       updateSampleScope();
       if (!results.length) emptyResults('No sample trips for these filters', 'Try a broader region, fewer countries, or more flexible filters.');
@@ -1224,7 +1241,7 @@ async function search(live = false) {
     const checked = result.window &&
       `${date.format(new Date(result.window.start))} – ${date.format(new Date(result.window.end))}`;
     const coverage = checked ?? `${minimumDiscount}%+ below Google typical anchor fare`;
-    scope.textContent = [resultCount, coverage].filter(Boolean).join(' · ');
+    scope.textContent = [results.length ? resultCount() : '', coverage].filter(Boolean).join(' · ');
     if (!result.trips.length) {
       const message = result.reason === 'live-unavailable' ? 'Connect live fares to check current prices.'
         : result.aboveBudget ? 'Promising routes exceeded your transport budget.'
@@ -1290,7 +1307,10 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   search();
 });
-sort.addEventListener('change', () => renderResults(selected));
+sort.addEventListener('change', () => {
+  renderResults();
+  if (results[0]?.status === 'sample') updateSampleScope();
+});
 input('month').addEventListener('change', () => {
   delete promptFields.year;
   showRequestDetails();

@@ -2,11 +2,11 @@ import { airport, areaIds, discoveryLimit, discoveryQueries, estimatedHours, gat
 import { criteria, minimumDealDiscount, places, plan, regionGroups, shift, today } from './planner.mjs';
 import { quoteDiscountAnchor, quoteSeparateTrip } from './serpapi.mjs';
 import { createFareCache, fareKey } from './fare-cache.mjs';
+import { rankDiscoveries, valueScore } from './site/discoveries.js';
 
 const continents = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania'];
 const fareBasis = { type: 2, travel_class: 1, adults: 1, currency: 'USD' };
 const anchorKey = lead => [lead.code, lead.depart, lead.average, lead.airlineCode, lead.stops].join('/');
-const valueScore = (total, price, comparison, hours) => total - Math.max(0, comparison - price) * .45 - (1 - price / comparison) * 200 + hours * 2;
 const tripKey = quote => JSON.stringify([quote.route, quote.total, quote.legs.map(leg => [leg.depart, leg.flightNumbers])]);
 const routeKey = trip => `${trip.route.join('-')}/${trip.legs[0].depart.slice(0, 10)}`;
 const qualifies = (price, comparison) => Number.isFinite(comparison) && comparison > 0 && price > 0 &&
@@ -353,16 +353,8 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
     audit.rankedRoutes = [...routes.values()].map(({ record }) => ({ ...record, reason: record.reason ?? 'remaining request budget or anchor evidence' }));
     audit.reusedRequests = reused;
   }
-  const ordered = [...quotes];
-  const areaCounts = new Map();
-  const discoveryScore = trip => valueScore(trip.total, trip.anchorDeal.price, trip.anchorDeal.comparisonPrice,
-    trip.legs.reduce((sum, leg) => sum + leg.hours, 0));
-  for (let rank = 0; ordered.length; rank++) {
-    const priority = trip => discoveryScore(trip) + (worldwide ? (areaCounts.get(trip.discoveryArea) ?? 0) * Math.min(320, 100 + trip.total * .5) : 0);
-    ordered.sort((a,b) => priority(a) - priority(b) || a.total - b.total);
-    const trip = ordered.shift();
-    trip.discoveryRank = rank;
-    areaCounts.set(trip.discoveryArea, (areaCounts.get(trip.discoveryArea) ?? 0) + 1);
+  for (const [rank, options] of rankDiscoveries(quotes, 'best', worldwide).entries()) {
+    for (const trip of options) trip.discoveryRank = rank;
   }
   const trips = quotes.sort((a, b) => a.total - b.total);
   return { trips, places: Object.fromEntries(trips.flatMap(trip => trip.route).filter(code => !places[code]).map(code => [code, airport(code).place])),

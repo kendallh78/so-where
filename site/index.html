@@ -240,7 +240,12 @@
         <div class="results-head">
           <h2 id="results-title">Standout deals</h2>
           <div class="sort-label"><label class="sr-only" for="sort">Sort trips</label>
-            <select id="sort"><option value="best">Best discoveries</option><option value="price">Lowest price</option><option value="discount">Biggest discount</option></select>
+            <select id="sort">
+              <option value="best">Best discoveries</option>
+              <option value="price">Lowest price</option>
+              <option value="discount" hidden>Biggest discount</option>
+              <option value="time">Shortest travel time</option>
+            </select>
           </div>
         </div>
         <p id="scope" aria-live="polite">Checking fare access…</p>
@@ -272,9 +277,9 @@
             </form>
           </details>
           <details id="what-if" class="what-if" hidden>
-            <summary class="what-if-heading">
+            <summary class="what-if-heading" aria-label="What if…">
               <svg class="what-if-sparkle" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0c1.6 8 4 10.4 12 12-8 1.6-10.4 4-12 12C10.4 16 8 13.6 0 12 8 10.4 10.4 8 12 0Z"/></svg>
-              <span>What if…</span>
+              <span>What if<span class="what-if-dots"><span>.</span><span>.</span><span>.</span></span></span>
               <svg class="what-if-toggle" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             </summary>
             <div class="what-if-body">

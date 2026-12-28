@@ -84,7 +84,7 @@ export const regionConnections = [
   ['MEX', 'GUA', 2.5], ['HND', 'SGN', 6.5], ['ICN', 'SGN', 5.5],
   ['SYD', 'HKT', 14],
 ];
-const airportRegion = Object.fromEntries(Object.entries(regions).flatMap(([name, codes]) => codes.map((code) => [code, name])));
+export const airportRegion = Object.fromEntries(Object.entries(regions).flatMap(([name, codes]) => codes.map((code) => [code, name])));
 const regionNames = [...new Set([...Object.keys(regions), ...Object.keys(regionGroups)])];
 const connectionHours = Object.fromEntries(regionConnections.flatMap(([a, b, hours]) => [[`${a}-${b}`, hours], [`${b}-${a}`, hours]]));
 
@@ -449,7 +449,7 @@ export function* countryLoops(request, useCalendar = false) {
 
 // The sample fares are completely local. Evaluate every departure and feasible
 // stay length, keeping the cheapest partial schedule for equivalent future states.
-function planSample(request, routes, acceptTrip = () => true, calendars, catalog) {
+function planSample(request, routes, acceptTrip = () => true, calendars, catalog, allCandidates) {
   const destinations = catalog?.places ?? places;
   const areas = catalog?.areaByAirport ?? airportRegion;
   const firstDay = Date.parse(request.start) / day;
@@ -521,7 +521,7 @@ function planSample(request, routes, acceptTrip = () => true, calendars, catalog
     .filter(entry => Number.isFinite(entry.lower)).sort((a, b) => a.lower - b.lower);
   const compare = (a, b) => a.total - b.total || Math.abs(a.nights - request.duration) - Math.abs(b.nights - request.duration);
   for (const { route, extended, pairs: connections, lower } of ranked) {
-    const ceiling = Math.min(request.budget ?? Infinity, results.length === 5 ? results.at(-1).total : Infinity);
+    const ceiling = Math.min(request.budget ?? Infinity, !allCandidates && results.length === 5 ? results.at(-1).total : Infinity);
     if (lower > ceiling) break;
     const byMode = new Map();
     const suffix = [0];
@@ -570,14 +570,16 @@ function planSample(request, routes, acceptTrip = () => true, calendars, catalog
       }
     }
     results.push(...byMode.values());
-    results.sort(compare);
-    results.splice(5);
+    if (!allCandidates) {
+      results.sort(compare);
+      results.splice(5);
+    }
   }
-  return results;
+  return allCandidates ? results.sort(compare) : results;
 }
 
-export function plan(request, { routes, calendars, acceptTrip, catalog } = {}) {
-  if (!calendars || catalog) return planSample(request, routes, acceptTrip, calendars, catalog);
+export function plan(request, { routes, calendars, acceptTrip, catalog, allCandidates = false } = {}) {
+  if (!calendars || catalog) return planSample(request, routes, acceptTrip, calendars, catalog, allCandidates);
   const candidates = new Map();
   const step = 1;
   const dates = [...new Set([request.start, request.end, ...Array.from({

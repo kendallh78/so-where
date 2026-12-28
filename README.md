@@ -154,7 +154,9 @@ node scripts/build-pages.mjs "$out"
 node scripts/verify-pages.mjs "$out"
 ```
 
-The regression command runs both comparisons against the checked-in per-market measurements, summary statistics and reuse results. It skips private archive replay and leaves the baselines untouched. To generate new JSON and CSV reports in a separate directory, use the commands below. These report runs can also replay existing local archives when available.
+The regression command checks both comparisons against recorded per-market measurements, summary statistics and reuse results. It skips private archive replay and leaves the baselines untouched. Historical offers are compared by route, price, seller, departure timestamp, arrival date, flight numbers and ticket type. Local arrival clocks can differ across time-zone database versions. Each run still checks exact times and elapsed durations against the fixture and compares full offer identities across budgets.
+
+To generate new JSON and CSV reports in a separate directory, use the commands below. These report runs can also replay existing local archives when available.
 
 ```sh
 reports=$(mktemp -d)

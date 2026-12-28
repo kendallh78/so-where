@@ -159,8 +159,18 @@ const filename = progressiveOnly ? 'results-progressive.json' : developmentOnly 
 if (check) {
   // Compare recorded metrics, allowing additional audit fields in newer checkpoint traces.
   const baseline = JSON.parse(await readFile(new URL(filename, import.meta.url), 'utf8'));
+  // Local arrival clocks can change with the runtime's time-zone database.
+  // validateResult checks exact flight times and elapsed hours against the fixture.
+  // Within a run, progressive retention still compares the full offer keys.
+  function datedOffer(key) {
+    const [route, total, seller, legs, separate] = JSON.parse(key);
+    return [route, total, seller, legs.map(([depart, arrive, flights]) =>
+      [depart, arrive.slice(0, 10), flights]), separate];
+  }
   function compareRecorded(actual, expected, path) {
-    if (Array.isArray(expected)) {
+    if (path.endsWith('.offerKeys')) {
+      assert.deepEqual(actual.map(datedOffer), expected.map(datedOffer), path);
+    } else if (Array.isArray(expected)) {
       assert.equal(actual.length, expected.length, path);
       expected.forEach((item, i) => compareRecorded(actual[i], item, `${path}[${i}]`));
     } else if (expected && typeof expected === 'object') {

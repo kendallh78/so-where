@@ -131,7 +131,7 @@ The candidate spent 432 calls on discovery, down from 1,197. It used 704 calenda
 
 Both policies returned only two-country itineraries for the flexible 2–3 request. Neither could verify a cold five-country trip within 16 requests. In the four-country sample, three candidate misses ended after a single discovery request with no route to investigate. Two more encountered unavailable connections after checking alternative returns. The current engine found all five. Among the 14 shared four-country successes, the candidate was cheaper in six, tied in three and cost more in five, with a maximum increase of $201.
 
-All 660 market-budget pairs passed the validity and budget checks for both policies. Each preserved all 440 request prefixes. The current engine had prior offers in nine comparisons and the candidate in 89. Every prior offer survived. These results establish performance on unseen draws from the same synthetic generator. They leave real-world fare availability, seller changes and other market distributions unmeasured.
+All 660 market-budget pairs passed the validity and budget checks for both policies. For each policy, all 440 comparisons between adjacent budgets preserved the earlier sequence of requests. Anchor-first retained every prior offer in the 9 comparisons that started with an offer. Affordability-first did the same in 89 comparisons. These results establish performance on unseen draws from the same synthetic generator. They leave real-world fare availability, seller changes and other market distributions unmeasured.
 
 [Paired prices, gaps and request counts](../benchmarks/paired-markets-holdout.csv) · [Seeds, decision criteria and full results](../benchmarks/results-holdout.json)
 

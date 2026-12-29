@@ -1,8 +1,8 @@
 # So… Where?
 
-**So… Where?** finds affordable multi-country trips from Boston by comparing departure dates, destination orders, stay lengths and transportation modes.
+**So… Where?** is a multi-country travel discovery engine that combines dynamic programming, beam search and constraint-based optimization to find affordable trips from Boston.
 
-The engineering challenge is to find an outbound flight **at least 35% below its typical fare** and verify every ticket through the return home in **at most 24 fare requests**.
+The challenge is to find an outbound flight **at least 35% below its typical fare**, optimize the itinerary and verify every ticket through the return home within **24 external API requests**.
 
 [![Sample itinerary from Boston through Montego Bay and Nassau, with three individual tickets totaling $476](docs/sample-itinerary.png)](https://kendallh78.github.io/so-where/)
 
@@ -12,17 +12,17 @@ The demo runs in your browser with sample fares. Choose **Anywhere** to compare 
 
 ## Engineering results
 
-| Check | Result |
+| Metric | Result |
 | --- | ---: |
-| Automated tests passed | 82 |
-| Final held-out evaluation | 220 fresh synthetic markets · 660 market-budget pairs |
-| Request prefixes preserved by both policies | 440 / 440 budget increases per policy |
-| Comparisons with prior offers to retain | 9 / 9 anchor-first · 89 / 89 affordability-first |
-| Cheapest trip retained in the sample results | 12 / 12 months |
-| Fare requests per private discovery search | ≤ 24 |
-| Fare requests from the public demo | 0 |
+| Automated tests passing | 82 |
+| Synthetic benchmark runs across five request budgets | 1,100 |
+| Qualifying itinerary discovery rate | **96.4% (159/165)** |
+| Exact cheapest itinerary discovery rate | **64.2% (106/165)** |
+| Simulated API credit reduction through caching | **23.2%** |
+| Maximum external requests per live search | 24 |
+| Public demo API requests | 0 |
 
-At 24 requests, the **country-based split** found qualifying trips in **159 of 165** eligible synthetic markets and matched the minimum in **106**. It found trips in all 20 five-country markets and all 20 separate four-country markets. [Request-budget analysis](benchmarks/RESULTS-budget.md)
+*At 24 requests, we measured both discovery rates across the 165 primary synthetic markets where the exhaustive reference found a qualifying trip. The credit reduction comes from a ten-search simulation.* [Request-budget analysis](benchmarks/RESULTS-budget.md) · [Caching results](benchmarks/RESULTS-cache-session.md)
 
 ## Architecture
 
@@ -67,11 +67,22 @@ The [earlier benchmark](docs/evaluation.md#historical-synthetic-benchmarks) requ
 
 ## Request budget and caching
 
+We chose 24 requests after comparing 1,100 synthetic searches across five budgets. At 24, the engine found qualifying trips in all 20 five-country markets. With 32 requests, it found qualifying trips in two more markets overall, matched the cheapest fare in 12 more and verified trips in 1.23 geographic areas per market on average, up from 1.10. [Request-budget analysis](benchmarks/RESULTS-budget.md)
+
 A cold two-country search can spend eight requests on verification alone. The [request ledger](live-verify.mjs) counts failed attempts and shares identical concurrent lookups. Budget changes filter fresh quotes locally. Country changes retain eligible trips, and new schedules can reuse matching verified tickets until their original ten-minute expiry. The [persistent index](docs/persistent-fare-index.md) reuses discovery observations across restarts. Expired quotes require fresh seller evidence.
 
-In a ten-search synthetic session, verified price reuse reduced simulated credits from 194 to 149 at the 24-request ceiling. The session used 152 of the 200 monthly discovery slots. [Session results](benchmarks/RESULTS-cache-session.md)
+In a ten-search synthetic session, reusing verified prices reduced simulated credits from 194 to 149 at the 24-request ceiling. That left 48 of 200 monthly request slots available, compared with 22 at the 32-request ceiling. [Session results](benchmarks/RESULTS-cache-session.md)
 
-On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) installs locked dependencies, then runs tests, benchmarks and the sample build in a network-disabled container without fare credentials or private data. Pages deploys the validated artifact from successful pushes to `main`.
+## Continuous integration and deployment
+
+Every push and pull request triggers [GitHub Actions](.github/workflows/ci.yml). After installing locked dependencies, the pipeline runs validation in a network-isolated container without live API credentials or private fare data.
+
+- Run all 82 automated tests.
+- Compare search performance against recorded offline benchmarks.
+- Check itinerary validity, price accuracy and request limits.
+- Build and validate the sample-only portfolio.
+
+After a successful push to `main`, GitHub Pages deploys the same artifact that passed validation.
 
 ## Limits
 

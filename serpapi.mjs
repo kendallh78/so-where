@@ -1,4 +1,5 @@
 import { countryLoops, dailyPriceHistory, evaluateDeal, matchesDestinationNights, minimumDealDiscount, places, plan, shift, today, utcTime } from './planner.mjs';
+import { fareKey } from './fare-cache.mjs';
 
 const quoteParameters = request => ({
   currency: 'USD', gl: 'us', hl: 'en', no_cache: true,
@@ -153,17 +154,44 @@ export async function quoteTrip(draft, request, search, now = today(), audit) {
   return quotedTrip(draft, legs, offer, deal);
 }
 
-export async function quoteSeparateTrip(draft, request, search, now = today(), audit, { stopWhenInsufficient = false, anchor = null } = {}) {
+// A ticket is reusable only as a verified flight/seller pair. The unfiltered
+// outbound query omits luggage, so the passenger's bag choice is a separate key.
+function ticketKey(parameters, request, lead) {
+  return JSON.stringify([fareKey(parameters), request.bag, request.maxHours, request.overnight, lead && [
+    lead.price, lead.average, lead.airlineCode, lead.stops, lead.observedAt,
+  ]]);
+}
+
+function freshTicket(cache, key) {
+  const ticket = cache?.get(key);
+  return ticket && Date.parse(ticket.checkedAt) + 600_000 > Date.now() ? ticket : undefined;
+}
+
+function rememberTicket(cache, key, ticket, data, booking, selected) {
+  if (!cache || ticket) return;
+  // Keep only the verified flight option, never a different combination from
+  // the original search. The same booking token must pass seller checks again.
+  const flights = [...data.best_flights ?? [], ...data.other_flights ?? []];
+  const matches = flights.filter(option => option.booking_token === selected.token);
+  if (matches.length !== 1 || !selected.numbers.length || !selected.numbers.every(Boolean)) return;
+  cache.set(key, { data: { best_flights: matches, price_insights: data.price_insights, search_parameters: data.search_parameters },
+    booking, checkedAt: new Date().toISOString() });
+}
+
+export async function quoteSeparateTrip(draft, request, search, now = today(), audit, { stopWhenInsufficient = false, anchor = null, ticketCache } = {}) {
   const legs = anchor ? [anchor.leg] : [];
   const legBookings = anchor ? [anchor.booking] : [];
   const histories = anchor ? [dailyPriceHistory(anchor.insights, now)] : [];
   const typical = anchor ? [anchor.insights?.typical_price_range?.[0]] : [];
+  let oldest = anchor?.anchorDeal?.checkedAt;
   if (anchor && (draft.legs[0].from !== anchor.leg.from || draft.legs[0].to !== anchor.leg.to ||
     draft.legs[0].depart.slice(0, 10) !== anchor.leg.depart.slice(0, 10))) return null;
   for (const [index, { from, to, depart }] of draft.legs.entries()) {
     if (anchor && index === 0) continue;
     const parameters = oneWayParameters(request, { from, to, depart });
-    const data = await search(parameters);
+    const key = ticketCache && ticketKey(parameters, request);
+    const ticket = freshTicket(ticketCache, key);
+    const data = await search(parameters, ticket?.data);
     if (audit) (audit.flightHistory ??= []).push({ leg: index + 1, observations: dailyPriceHistory(data.price_insights, now).size,
       typicalRange: data.price_insights?.typical_price_range ?? null, lowestPrice: data.price_insights?.lowest_price ?? null });
     const internal = anchor && index < draft.legs.length - 1;
@@ -171,9 +199,11 @@ export async function quoteSeparateTrip(draft, request, search, now = today(), a
     const selected = selectFlight(data, draft, request, legs, index, 'booking_token', audit,
       option => !internal || option.total_duration <= connectionHours * 60);
     if (!selected || internal && selected.leg.hours > connectionHours) { if (audit) audit.reason = 'no eligible flight on leg ' + (index + 1); return null; }
-    const booking = await search({ ...parameters, booking_token: selected.token });
+    const booking = await search({ ...parameters, booking_token: selected.token }, ticket?.booking);
     const offer = sellerOffer(booking, request, selected.numbers, audit);
     if (!offer || anchor && !hasHandoff(offer)) { if (audit) audit.reason = 'no eligible seller handoff on leg ' + (index + 1); return null; }
+    rememberTicket(ticketCache, key, ticket, data, booking, selected);
+    if (ticket && (!oldest || ticket.checkedAt < oldest)) oldest = ticket.checkedAt;
     if (internal) {
       const projected = legBookings.reduce((sum, ticket) => sum + ticket.total, offer.total) +
         draft.legs.slice(index + 1).reduce((sum, leg) => sum + leg.price, 0);
@@ -208,8 +238,10 @@ export async function quoteSeparateTrip(draft, request, search, now = today(), a
   const insights = combinedHistory(histories, typical);
   const deal = evaluateDeal(total, insights, now);
   auditPrice(audit, total, insights, deal, now);
-  return quotedTrip(draft, legs, { total, legBookings, seller: 'Individual flight tickets', bag: request.bag ?? 'none',
+  const quote = quotedTrip(draft, legs, { total, legBookings, seller: 'Individual flight tickets', bag: request.bag ?? 'none',
     baggage: [], separateTickets: true }, deal);
+  if (ticketCache && oldest) quote.checkedAt = oldest;
+  return quote;
 }
 
 function combinedHistory(histories, typical) {
@@ -228,13 +260,15 @@ function hasHandoff(offer) {
   return Object.keys(offer.booking.fields).length > 0 || new URL(offer.booking.url).searchParams.size > 0;
 }
 
-export async function quoteDiscountAnchor(lead, request, search, now = today(), audit = {}) {
+export async function quoteDiscountAnchor(lead, request, search, now = today(), audit = {}, ticketCache) {
   const threshold = lead.average * (100 - minimumDealDiscount) / 100;
   if (!Number.isFinite(threshold) || threshold <= 0 || lead.price > threshold) return null;
   const draft = { legs: [{ from: 'BOS', to: lead.code, depart: lead.depart + ' 00:00' }] };
   // Match the unfiltered Deals fare basis. The seller must separately confirm any requested bag is included.
   const parameters = { ...oneWayParameters({ ...request, bag: 'none' }, draft.legs[0]), travel_class: 1, adults: 1 };
-  const data = await search(parameters);
+  const key = ticketCache && ticketKey(parameters, request, lead);
+  const ticket = freshTicket(ticketCache, key);
+  const data = await search(parameters, ticket?.data);
   const matches = response => {
     const returned = response.search_parameters ?? {};
     return ['departure_id', 'arrival_id', 'outbound_date', 'type', 'travel_class', 'adults', 'currency'].every(name =>
@@ -250,17 +284,18 @@ export async function quoteDiscountAnchor(lead, request, search, now = today(), 
     return option.flights?.every(flight => !flight.travel_class || ['economy', '1'].includes(String(flight.travel_class).toLowerCase()));
   });
   if (!selected) { audit.reason = 'no matching listed flight at the qualifying price'; return null; }
-  const booking = await search({ ...parameters, booking_token: selected.token });
+  const booking = await search({ ...parameters, booking_token: selected.token }, ticket?.booking);
   if (!matches(booking)) { audit.reason = 'seller response did not match the comparison query'; return null; }
   const offer = sellerOffer(booking, request, selected.numbers, audit);
   if (!offer || !hasHandoff(offer) || offer.total > threshold) { audit.reason = 'seller handoff unavailable or price no longer qualifies'; return null; }
+  rememberTicket(ticketCache, key, ticket, data, booking, selected);
   const insights = preferredInsights(data.price_insights, booking.price_insights, now);
   const history = dailyPriceHistory(insights, now);
   const recentAverage = history.size ? [...history.values()].reduce((sum, point) => sum + point.price, 0) / history.size : null;
   const anchorDeal = { from: 'BOS', to: lead.code, depart: lead.depart, price: offer.total, comparisonPrice: lead.average,
     discount: Math.floor((lead.average - offer.total) * 100 / lead.average + 1e-9), savings: lead.average - offer.total,
     advertisedPrice: lead.price, advertisedDiscount: lead.discount, source: 'Google Flights Deals',
-    comparisonObservedAt: lead.observedAt ?? null, checkedAt: new Date().toISOString(),
+    comparisonObservedAt: lead.observedAt ?? null, checkedAt: ticket?.checkedAt ?? new Date().toISOString(),
     recentHistory: recentAverage === null ? null : { average: recentAverage, observations: history.size,
       discount: Math.round((recentAverage - offer.total) * 10000 / recentAverage) / 100 } };
   audit.anchorDeal = anchorDeal;

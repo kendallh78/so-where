@@ -14,7 +14,9 @@ export const areaIds = {
 };
 const macroByArea = Object.fromEntries(Object.entries(regionGroups).flatMap(([group, areas]) => areas.map(area => [area, group])));
 const sampleArea = Object.fromEntries(Object.entries(regions).flatMap(([area, codes]) => codes.map(code => [code, area])));
-export const discoveryLimit = 16;
+export const discoveryLimit = 24;
+// The historical complete-itinerary policy has its own fixed evaluation budget.
+const historicalLimit = 16;
 const base = { departure_id: 'BOS', type: 2, currency: 'USD', gl: 'us', hl: 'en' };
 
 export function airport(code) {
@@ -197,7 +199,7 @@ export function rankRoutes(request, observations, audit, anchorCodes = null) {
   return { pool, home, ranked: ranked.sort((a, b) => b.rank - a.rank || a.score - b.score) };
 }
 
-export async function discoverTrips(details, provider, now = today(), limit = discoveryLimit, { seed = [], seedAreas = [], audit, fareCache = createFareCache(), refresh = [] } = {}) {
+export async function discoverTrips(details, provider, now = today(), limit = historicalLimit, { seed = [], seedAreas = [], audit, fareCache = createFareCache(), refresh = [] } = {}) {
   const request = criteria(details, now, { live: true });
   if (!request.modes.includes('Flight')) throw new Error('Live discovery requires flights. Sample search supports ground-only trips.');
   const { start, end, deals, explore, targeted } = discoveryQueries(request, now);
@@ -266,7 +268,7 @@ export async function discoverTrips(details, provider, now = today(), limit = di
   // Scan additional geographically distinct regions only while coverage is narrow.
   async function scanAdditional() {
     // Longer circuits need a wider discovery window before their first feasible quote.
-    const discoveryBudget = request.countries > 2 ? Math.max(stageLimit, discoveryLimit) : stageLimit;
+    const discoveryBudget = request.countries > 2 ? Math.max(stageLimit, historicalLimit) : stageLimit;
     const discoveryCeiling = Math.min(7, discoveryBudget - (minimumLegs * 2 + 1));
     for (const target of targets) {
       if (providerLimit) break;

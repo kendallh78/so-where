@@ -32,7 +32,8 @@ export function providerAnchors(response, window) {
 }
 
 export async function discoverAnchorTrips(details, provider, now = today(), limit = discoveryLimit,
-  { seed = [], seedAreas = [], audit, fareCache = createFareCache(), refresh = [], retained = [], refreshDiscovery = false } = {}) {
+  { seed = [], seedAreas = [], audit, fareCache = createFareCache(), refresh = [], retained = [], refreshDiscovery = false,
+    benchmarkPolicy, ticketCache, planningLimit = discoveryLimit } = {}) {
   const request = criteria(details, now, { live: true });
   if (!request.modes.includes('Flight')) throw new Error('Live discovery requires flights. Sample search supports ground-only trips.');
   const { start, end, deals, explore } = discoveryQueries(request, now);
@@ -41,7 +42,9 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
   const globalDeals = { ...deals, ...fareBasis };
   const worldwide = !request.selectedAreas.length;
   const previousRegions = fareCache.recentRegions?.(globalDeals) ?? new Set();
-  const cap = Math.min(discoveryLimit, Math.max(0, limit));
+  // A checkpoint may stop a search early without changing its allocation plan.
+  const ceiling = Math.min(discoveryLimit, planningLimit);
+  const cap = Math.min(ceiling, Math.max(0, limit));
   // Two anchor lookups, then one calendar, one flight and one seller lookup per remaining leg.
   const minimumVerificationRequests = 2 + request.countries * 3;
   const observations = seed.filter(lead => lead.depart >= start && lead.depart <= end);
@@ -49,6 +52,7 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
   const anchors = new Map();
   const calendars = new Map();
   const responses = new Map();
+  const reusedResponses = new Set();
   const rejected = new Set();
   const quotes = retained.map(trip => ({ ...trip }));
   const returnedKeys = new Set(quotes.map(tripKey));
@@ -62,9 +66,9 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
   const regions = request.selectedRegions.length
     ? [...new Set(request.selectedRegions.flatMap(name => name === 'Americas' ? continents.slice(0, 2) : [name]))]
     : continents;
-  let calls = 0, reused = 0, checked = 0, verifiedQuotes = 0, completed = 0;
+  let calls = 0, reused = 0, reusedTickets = 0, checked = 0, verifiedQuotes = 0, completed = 0;
   let incomplete = false, stopped = false, aboveBudget = false, providerError;
-  const checkpoints = [9, 12, 16].filter(value => value <= cap);
+  const checkpoints = [9, 12, 16, 24].filter(value => value <= cap);
   function recordCheckpoints(final = false) {
     if (!audit) return;
     audit.checkpoints ??= [];
@@ -77,16 +81,26 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
   }
   const cached = parameters => responses.get(fareKey(parameters)) ?? (refreshDiscovery ? undefined : fareCache.get(parameters));
   const cost = parameters => cached(parameters) === undefined ? 1 : 0;
-  async function search(parameters) {
-    const previous = cached(parameters);
+  async function search(parameters, verifiedResponse) {
+    if (verifiedResponse && reusedResponses.has(verifiedResponse)) {
+      reused++;
+      return verifiedResponse;
+    }
+    const previous = verifiedResponse ? undefined : cached(parameters);
     if (previous !== undefined) { reused++; completed++; return previous; }
     recordCheckpoints();
     if (calls >= cap) throw Object.assign(new Error('Discovery request limit reached.'), { code: 'DISCOVERY_LIMIT' });
     calls++;
     const refreshable = ['google_flights_deals', 'google_travel_explore', 'google_flights_calendar'].includes(parameters.engine);
-    const response = await provider(refreshDiscovery && refreshable ? { ...parameters, no_cache: true } : parameters);
+    // A reused flight or seller response occupies its original planning slot.
+    // Only actual provider calls consume a monthly reservation.
+    if (verifiedResponse) {
+      reusedTickets++;
+      reusedResponses.add(verifiedResponse);
+    }
+    const response = verifiedResponse ?? await provider(refreshDiscovery && refreshable ? { ...parameters, no_cache: true } : parameters);
     completed++;
-    responses.set(fareKey(parameters), response);
+    if (!verifiedResponse) responses.set(fareKey(parameters), response);
     fareCache.remember(parameters, response);
     return response;
   }
@@ -134,7 +148,8 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
   function fitsDiscovery(parameters) {
     // Keep a common request order at progressive checkpoints while allowing free cache reads.
     const required = cost(parameters);
-    return required === 0 || calls + required + minimumVerificationRequests <= discoveryLimit;
+    if (required && benchmarkPolicy && !benchmarkPolicy.scan({ calls, leads, worldwide, minimumVerificationRequests, ceiling })) return false;
+    return required === 0 || calls + required + minimumVerificationRequests <= ceiling;
   }
   async function scanRegionalDeals(region) {
     if (!region) return false;
@@ -208,7 +223,7 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
     const evidence = { from: 'BOS', to: lead.code, date: lead.depart, advertisedPrice: lead.price, comparisonPrice: lead.average, requestsBefore: calls };
     let anchor = null;
     try {
-      anchor = await quoteDiscountAnchor(lead, { ...request, catalog: catalogFor(null, ['BOS', lead.code]) }, search, now, evidence);
+      anchor = await quoteDiscountAnchor(lead, { ...request, catalog: catalogFor(null, ['BOS', lead.code]) }, search, now, evidence, ticketCache);
     } catch (error) { handleError(error); evidence.reason = error.message; }
     anchors.set(key, anchor);
     if (!anchor) { unsuccessfulAreas.add(lead.area); activeArea = undefined; }
@@ -230,7 +245,7 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
     const scoped = { ...request, start: anchor.leg.depart.slice(0, 10), end: anchor.leg.depart.slice(0, 10),
       modes: ['Flight'], catalog: catalogFor(anchor, candidate.route) };
     try {
-      const quote = await quoteSeparateTrip(draft, scoped, search, now, verification, { anchor });
+      const quote = await quoteSeparateTrip(draft, scoped, search, now, verification, { anchor, ticketCache });
       if (!quote) { record.reason = verification.reason ?? 'no complete seller quote'; aboveBudget ||= record.reason.includes('exceeds transport budget'); return; }
       verifiedQuotes++;
       quote.anchorDeal = anchor.anchorDeal;
@@ -262,7 +277,8 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
       if (audit) (audit.calendars ??= []).push({ pair, observations: dates.size, minimum: dates.size ? Math.min(...dates.values()) : null });
     } catch (error) { handleError(error); calendars.set(pair, new Map()); }
   }
-  if (start <= end && shift(start, request.duration - request.flex) <= (request.deadline ?? '9999-12-31')) {
+  const canStart = !benchmarkPolicy || benchmarkPolicy.canStart({ minimumVerificationRequests, fareCache, refreshDiscovery, refresh, ceiling });
+  if (canStart && start <= end && shift(start, request.duration - request.flex) <= (request.deadline ?? '9999-12-31')) {
     await scan(globalDeals);
     // Reuse independently indexed regional anchors without pretending they cover other provider queries.
     if (!stopped && !refreshDiscovery) for (const entry of fareCache.regionalDeals?.(globalDeals) ?? []) {
@@ -284,7 +300,7 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
       if (!lead || prior.route.some(code => !airport(code))) continue;
       const key = anchorKey(lead) + '/' + prior.route.join('-');
       const pairs = prior.route.slice(2).map((to, i) => prior.route[i + 1] + '-' + to);
-      if (calls + 2 + pairs.length * 2 > discoveryLimit) continue;
+      if (calls + 2 + pairs.length * 2 > ceiling) continue;
       if (hints.includes(prior) && !routes.has(key)) continue;
       const candidate = routes.get(key) ?? { route: prior.route, lead, pairs, record: { route: prior.route, anchorDate: lead.depart, quotes: [] } };
       if (audit) (audit.revalidations ??= []).push(candidate.record);
@@ -303,14 +319,18 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
           rejected.add(candidate.key);
           continue;
         }
-        if (calls + remaining(candidate) <= discoveryLimit) {
+        if (calls + remaining(candidate) <= ceiling) {
           const hours = candidate.route.slice(1).reduce((sum, code, index) => sum + estimatedHours(pool.get(candidate.route[index]) ?? airport(candidate.route[index]), pool.get(code) ?? airport(code)), 0);
-          const score = worldwide ? valueScore(total, anchorPrice, candidate.lead.average, hours) : total;
+          const score = worldwide && !benchmarkPolicy ? valueScore(total, anchorPrice, candidate.lead.average, hours) : total;
           available.push({ candidate, total, score });
         }
       }
       available.sort((a, b) => a.score - b.score || a.total - b.total);
-      if (worldwide) {
+      if (benchmarkPolicy && available.length) {
+        const pair = benchmarkPolicy.probe(available, calendars, ceiling - calls - remaining(available[0].candidate));
+        if (pair) { await fetchCalendar(pair); continue; }
+      }
+      if (worldwide && benchmarkPolicy?.diversify !== false) {
         const bestByArea = new Map();
         for (const option of available) if (!bestByArea.has(option.candidate.lead.area)) bestByArea.set(option.candidate.lead.area, option);
         const priority = ({ candidate, score, total }) => score +
@@ -358,9 +378,10 @@ export async function discoverAnchorTrips(details, provider, now = today(), limi
   }
   const trips = quotes.sort((a, b) => a.total - b.total);
   return { trips, places: Object.fromEntries(trips.flatMap(trip => trip.route).filter(code => !places[code]).map(code => [code, airport(code).place])),
-    reason: 'live', qualification: 'anchor', window, requests: calls, reusedRequests: reused, verifiedQuotes,
+    reason: 'live', qualification: 'anchor', window, requests: calls - reusedTickets, reusedRequests: reused + reusedTickets, verifiedQuotes,
+    ...(ticketCache ? { reusedTicketRequests: reusedTickets } : {}),
     gateways: new Set(observations.filter(eligible).map(city => city.code)).size, coveredAreas: coveredAreas(), routesChecked: checked,
     countryCountsChecked: [...new Set([...routes.values()].filter(candidate => candidate.record.investigated).map(candidate => candidate.route.length - 2))].sort(),
     anchorLeads: leads.size, verifiedAnchors: [...anchors.values()].filter(Boolean).length, aboveBudget,
-    incomplete: incomplete || stopped || [...routes.values()].some(candidate => !candidate.record.reason) };
+    incomplete: !canStart || incomplete || stopped || [...routes.values()].some(candidate => !candidate.record.reason) };
 }

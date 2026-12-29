@@ -75,7 +75,6 @@ let thumbnailTimer;
 let verification;
 let discovery;
 let lastSearch;
-let lastLiveSearch;
 let searchLoading = false;
 let bookingExpiryTimer;
 let alternativeTrip;
@@ -1214,7 +1213,7 @@ async function search(live = false) {
     showLoading(live);
     const loadingTime = !sampleApi && new URLSearchParams(window.location.search).has('preview-loading') ? 6000 : 2600;
     const [result] = await Promise.all([
-      post(live ? '/api/discover' : '/api/search', live && lastLiveSearch === JSON.stringify(options) ? { ...options, exploreMore: true } : options),
+      post(live ? '/api/discover' : '/api/search', options),
       new Promise(resolve => setTimeout(resolve, loadingTime)),
     ]);
     if (searchedRegion !== submittedRegion) return;
@@ -1225,7 +1224,6 @@ async function search(live = false) {
       promptNote.textContent = '';
     }
     lastSearch = options;
-    if (live) lastLiveSearch = JSON.stringify(options);
     if (result.places) places = { ...places, ...result.places };
     source.textContent = result.reason === 'preview' ? 'Sample fares' : 'Live fares';
     source.dataset.available = result.reason !== 'preview';

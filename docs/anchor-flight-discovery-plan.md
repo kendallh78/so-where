@@ -1,6 +1,6 @@
 # So… where? — deal-anchored discovery plan
 
-This design record explains the move from complete-trip discounts to outbound anchors. The [README](../README.md#private-flight-discovery) describes the current implementation. The [live experiments](../README.md#historical-live-experiments) include the $489 January route and the later March search with no verified anchors.
+This design record explains the move from complete-trip discounts to outbound anchors. The [final routing decision](evaluation.md#final-routing-decision) describes the current implementation. The [live experiments](evaluation.md#historical-live-experiments) include the $489 January route and the later March search with no verified anchors.
 
 ## Product direction
 

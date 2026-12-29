@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discoveryQueries, gatewayFares } from '../discovery.mjs';
-import { discoverAnchorTrips } from '../anchor-discovery.mjs';
-import { createBudgetedSearch, discoveryMonthLimit } from '../live-verify.mjs';
+import { discoverLiveTrips } from '../live-discovery.mjs';
+import { createBudgetedSearch, discoveryLimit, discoveryMonthLimit } from '../live-verify.mjs';
 import { createDiscoveryFareCache } from '../fare-cache.mjs';
 import { readFareAccount, creditReconciliation, fareReservations } from '../fare-accounting.mjs';
 import { criteria, today } from '../planner.mjs';
@@ -11,7 +11,7 @@ import { criteria, today } from '../planner.mjs';
 const key = process.env.SERPAPI_API_KEY;
 const worldwideOnly = !process.argv.includes('--continental-seed');
 const continentalLimit = worldwideOnly ? 0 : 5;
-const totalLimit = 16;
+const totalLimit = discoveryLimit;
 if (!process.argv.includes('--live') || !key) {
   console.error(`This experiment requires --live and SERPAPI_API_KEY. It can use at most ${totalLimit} fare requests.`);
   process.exit(1);
@@ -48,7 +48,7 @@ console.log('Audit output:', output);
 console.log('Account before:', JSON.stringify(report.accountBefore));
 
 async function request(parameters, phase) {
-  if (totalCalls >= available || (phase === 'continental' ? continentalCalls >= continentalLimit : worldwideCalls >= 16)) {
+  if (totalCalls >= available || (phase === 'continental' ? continentalCalls >= continentalLimit : worldwideCalls >= totalLimit)) {
     throw Object.assign(new Error('Experiment request ceiling reached'), { code: 'FARE_LIMIT' });
   }
   totalCalls++;
@@ -117,8 +117,8 @@ for (const region of worldwideOnly ? [] : ['North America', 'South America', 'As
   await save();
 }
 try {
-  const remaining = Math.min(16, available - totalCalls);
-  if (remaining >= 2) report.worldwide = await discoverAnchorTrips(details, params => request(params, 'worldwide'), now, remaining,
+  const remaining = available - totalCalls;
+  if (remaining >= 2) report.worldwide = await discoverLiveTrips(details, params => request(params, 'worldwide'), now, remaining,
     { seed, seedAreas, audit: report.audit, fareCache, refreshDiscovery: process.argv.includes('--refresh') });
   else report.worldwideError = 'Insufficient account allowance to complete a worldwide search';
 } catch (error) {

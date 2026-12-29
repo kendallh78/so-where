@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "benchmark:check": "node benchmarks/run-discovery.mjs --check && node benchmarks/run-discovery.mjs --progressive --check"
+    "benchmark:check": "node benchmarks/run-discovery.mjs --check && node benchmarks/run-discovery.mjs --progressive --check && node benchmarks/run-discovery.mjs --anchor --check && node benchmarks/run-discovery.mjs --holdout --check"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

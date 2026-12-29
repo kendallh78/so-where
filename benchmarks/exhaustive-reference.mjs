@@ -81,6 +81,27 @@ function scheduleEligibility(legs,request,areas,now){
   return outside===0||inside>outside;
 }
 
+// The reference reads the full modeled inventory, including region-only listings.
+// It prices each leg separately and uses the stated comparison for the dated
+// outbound. It never asks the production engine which offers qualify.
+function anchorOffer(legs, request, deals) {
+  const first = legs[0];
+  const lead = deals.find(row => row.departure_airport_code === 'BOS' &&
+    row.arrival_airport_code === first.to && row.outbound_date === day(first.depart));
+  const average = lead?.average_price;
+  if (!(average > 0) || !(lead.price > 0) || lead.price * 100 > average * 65 ||
+      first.rate.price * 100 > average * 65) return null;
+  let total = 0;
+  for (const { rate } of legs) {
+    if (rate.seller === false || !(rate.price > 0) ||
+        (request.bag === 'carry-on' && !rate.carryOn) ||
+        (request.bag === 'checked' && !rate.checked)) return null;
+    total += rate.price;
+  }
+  if (request.budget !== null && total > request.budget) return null;
+  return { total, average, discount: (average - first.rate.price) * 100 / average, separate: true };
+}
+
 export function exhaustiveReference(scenario,now=referenceDate){
   const market=fixtureMarket(scenario);
   const request=criteria(scenario.details,now,{live:true});
@@ -107,13 +128,15 @@ export function exhaustiveReference(scenario,now=referenceDate){
       if(index===route.length-1){
         if(!scheduleEligibility(legs,request,areas,now))return false;
         found=true;schedulesChecked++;
-        for(const offer of availableOffers(market,legs,request,now)){
+        const offers = scenario.anchorDeals
+          ? [anchorOffer(legs, request, scenario.anchorDeals)].filter(Boolean)
+          : availableOffers(market,legs,request,now);
+        for(const offer of offers){
           const candidate={...offer,route,dates:legs.map(leg=>day(leg.depart))};
           if(!bestForRoute||candidate.total<bestForRoute.total)bestForRoute=candidate;
         }
-        // All dates have identical prices, historical observations and seller
-        // availability in the older constant-price fixtures. One feasible date
-        // proves the route's price optimum, even if that price does not qualify.
+        // Constant-price fixtures have identical fares and sellers across dates.
+        // For anchors this shortcut applies within each fixed outbound listing.
         return market.constant;
       }
       const lower=index?shift(day(legs.at(-1).arrive),request.minStay):origin;
@@ -127,7 +150,15 @@ export function exhaustiveReference(scenario,now=referenceDate){
       }
       return false;
     }
-    for(let origin=start;origin<=end;origin=shift(origin,1))if(visit([],origin))break;
+    if (scenario.anchorDeals) {
+      for (const row of scenario.anchorDeals) {
+        if (row.arrival_airport_code === route[1] && row.outbound_date >= start && row.outbound_date <= end) {
+          visit([], row.outbound_date);
+        }
+      }
+    } else {
+      for(let origin=start;origin<=end;origin=shift(origin,1))if(visit([],origin))break;
+    }
     if(found)feasibleRouteOrders++;
     if(bestForRoute){
       qualifying.set(route.join('/'),bestForRoute);
@@ -181,6 +212,21 @@ export function validateResult(trip,scenario,now=referenceDate){
     legs.push(actual);
   }
   if(!scheduleEligibility(legs,request,areas,now))return 'schedule eligibility';
+  if (scenario.anchorDeals) {
+    const offer = anchorOffer(legs, request, scenario.anchorDeals);
+    const anchor = trip.anchorDeal;
+    if (!offer || trip.total !== offer.total || !anchor || anchor.from !== 'BOS' ||
+        anchor.to !== legs[0].to || anchor.depart !== day(legs[0].depart) ||
+        anchor.price !== legs[0].rate.price || anchor.comparisonPrice !== offer.average ||
+        anchor.discount !== Math.floor(offer.discount + 1e-9)) return 'incorrect anchor qualification';
+    if (trip.legBookings?.length !== legs.length || legs.some((leg, index) => {
+      const ticket = trip.legBookings[index];
+      return ticket.from !== leg.from || ticket.to !== leg.to || ticket.total !== leg.rate.price ||
+        trip.legs[index].price !== leg.rate.price || ticket.booking?.url !== 'https://www.google.com/travel/clk/f' ||
+        ticket.booking?.fields?.u !== 'fixture';
+    })) return 'incorrect ticket or handoff';
+    return null;
+  }
   const offers=availableOffers(market,legs,request,now).filter(offer=>offer.total===trip.total&&offer.separate===Boolean(trip.legBookings||trip.separateTickets));
   if(!offers.length)return 'price, seller, baggage or historical threshold';
   if(!trip.deal||!offers.some(offer=>Math.abs(offer.average-trip.deal.average)<1e-6&&

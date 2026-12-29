@@ -6,8 +6,12 @@ import { discoverTrips as original } from './baseline-discovery.mjs';
 import { discoverTrips as adaptive } from './adaptive-discovery.mjs';
 import { discoverTrips as hybrid } from './hybrid-discovery.mjs';
 import { discoverTrips as progressive, airport } from '../discovery.mjs';
+import { discoverAnchorTrips } from '../anchor-discovery.mjs';
+import { discoverLiveTrips } from '../live-discovery.mjs';
+import { affordable, priceOnly } from './affordability.mjs';
+import { holdoutMarkets, decide } from './holdout.mjs';
 import { createFareCache, fareKey } from '../fare-cache.mjs';
-import { cases, developmentSeeds, evaluationSeeds, generatedMarket, referenceDate, fixtureProvider } from './fixtures.mjs';
+import { anchorMarket, cases, developmentSeeds, evaluationSeeds, generatedMarket, referenceDate, fixtureProvider } from './fixtures.mjs';
 import { exhaustiveReference, validateResult } from './exhaustive-reference.mjs';
 import { archivedReplay } from './archive-replay.mjs';
 
@@ -15,10 +19,17 @@ import { archivedReplay } from './archive-replay.mjs';
 globalThis.fetch = () => { throw new Error('Network disabled in offline benchmark'); };
 delete process.env.SERPAPI_API_KEY;
 const progressiveOnly = process.argv.includes('--progressive');
-const policies = progressiveOnly ? { hybrid, progressive } : { original, adaptive, hybrid };
+const compareAffordability = process.argv.includes('--affordability');
+const holdout = process.argv.includes('--holdout');
+const anchorOnly = process.argv.includes('--anchor') || compareAffordability || holdout;
+if ([progressiveOnly, process.argv.includes('--anchor'), compareAffordability, holdout].filter(Boolean).length > 1)
+  throw new Error('Choose one benchmark mode');
+const policies = holdout ? { anchor: discoverAnchorTrips, affordable }
+  : compareAffordability ? { anchor: discoverAnchorTrips, affordable, priceOnly }
+  : anchorOnly ? { anchor: discoverAnchorTrips } : progressiveOnly ? { hybrid, progressive } : { original, adaptive, hybrid };
 const developmentOnly = process.argv.includes('--development-only');
 const check = process.argv.includes('--check');
-if (check && developmentOnly) throw new Error('--check requires the full fixture suite');
+if ((check || holdout) && developmentOnly) throw new Error('This mode requires the full fixture suite');
 const outputArgument = process.argv.find(arg => arg.startsWith('--output-dir='));
 const outputDirectory = outputArgument ? resolve(outputArgument.slice('--output-dir='.length)) : fileURLToPath(new URL('.', import.meta.url));
 if (!check) await mkdir(outputDirectory, { recursive: true });
@@ -41,7 +52,7 @@ function metrics(result, audit, calls, scenario, oracle) {
   const visitedCountries = new Set(investigated.flatMap(route=>route.route.slice(1,-1).map(code=>airport(code)?.country)));
   const best = valid.reduce((value,trip)=>!value||trip.total<value.total?trip:value,null);
   return {requests:calls.length,reused:result.reusedRequests??0,qualifyingRoutes:routeOrders.size,qualifyingDatedRoutes:dates.size,qualifyingOptions:valid.length,
-    bestPrice:best?.total??null,bestDiscount:best?.deal?.discount??null,bestRoute:best?.route??null,
+    bestPrice:best?.total??null,bestDiscount:best?.anchorDeal?.discount??best?.deal?.discount??null,bestRoute:best?.route??null,
     optimalityGap:best&&oracle?.best?(best.total-oracle.best.total)/oracle.best.total:null,
     missedDeals:oracle?oracle.qualifying.size-routeOrders.size:null,
     verifiedQuotes:result.verifiedQuotes??0,investigatedRoutes:investigated.length,investigatedAreas:areas.size,
@@ -53,35 +64,54 @@ function metrics(result, audit, calls, scenario, oracle) {
 
 async function run(engine,scenario,cap,oracle,cache){
   const calls=[],audit={};
-  const result=await engine(scenario.details,fixtureProvider(scenario,calls),referenceDate,cap,{audit,fareCache:cache});
+  const result=await engine(scenario.details,fixtureProvider(scenario,calls),referenceDate,cap,{audit,fareCache:cache,planningLimit:16});
   if(calls.length>cap)throw new Error('Benchmark request ceiling violated');
   const measurement = metrics(result,audit,calls,scenario,oracle);
   if (measurement.invalidResults) throw new Error(`Invalid itinerary in ${scenario.name} at ${cap} requests`);
-  if (progressiveOnly) {
+  if (compareAffordability || holdout) {
+    measurement.qualifiedAreas = new Set(result.trips.map(trip => trip.discoveryArea)).size;
+    measurement.qualifiedCountries = [...new Set(result.trips.map(trip => trip.route.length - 2))];
+  }
+  if (progressiveOnly || anchorOnly) {
     measurement.offerKeys = result.trips.map(trip => JSON.stringify([trip.route, trip.total, trip.seller,
       trip.legs.map(leg => [leg.depart, leg.arrive, leg.flightNumbers]), Boolean(trip.legBookings)]));
     measurement.requestKeys = calls.map(parameters => fareKey(parameters));
-    measurement.checkpoints = audit.checkpoints ?? [];
+    if (progressiveOnly) measurement.checkpoints = audit.checkpoints ?? [];
   }
   return measurement;
 }
-async function evaluate(scenarios){
+async function evaluate(scenarios, caps = [9,12,16]){
   const rows=[];
   for(const scenario of scenarios){
     const oracle=exhaustiveReference(scenario);
     const reference={bestPrice:oracle.best?.total??null,bestRoute:oracle.best?.route??null,
       bestDates:oracle.best?.dates??null,bestDiscount:oracle.best?.discount??null,qualifyingRoutes:oracle.qualifying.size,
       routeOrders:oracle.routeOrders,feasibleRoutes:oracle.feasibleRouteOrders,schedulesChecked:oracle.schedulesChecked};
-    let previous;
-    for(const cap of [9,12,16]){
+    const previous = {};
+    for(const cap of caps){
       const row={name:scenario.name,seed:scenario.seed??null,kind:scenario.kind??'targeted case',cap,reference};
+      if (compareAffordability || holdout) row.countries = scenario.details.countries;
       for(const [name,engine] of Object.entries(policies))row[name]=await run(engine,scenario,cap,oracle);
-      if (progressiveOnly) {
-        row.progressive.prefixPreserved = !previous || previous.requests.every((key,index) => row.progressive.requestKeys[index] === key);
-        row.progressive.lostOffers = previous ? previous.offers.filter(key => !row.progressive.offerKeys.includes(key)).length : 0;
-        previous = { requests: row.progressive.requestKeys, offers: row.progressive.offerKeys };
+      if (holdout) {
+        // Compare actual dispatcher output with the frozen arms, including the
+        // full provider request sequence and all dated offers, before aggregation.
+        const expected = ['2', '2,3'].includes(String(row.countries))
+          ? row.affordable : row.anchor;
+        const routed = await run(discoverLiveTrips, scenario, cap, oracle);
+        assert.deepEqual(routed, expected, `Routing mismatch for ${row.name} at ${cap} requests`);
+        delete routed.requestKeys;
+        row.routed = routed;
+      }
+      if (progressiveOnly || anchorOnly) {
+        for (const name of anchorOnly ? Object.keys(policies) : ['progressive']) {
+          const current = row[name];
+          const prior = previous[name];
+          current.prefixPreserved = !prior || prior.requests.every((key,index) => current.requestKeys[index] === key);
+          current.lostOffers = prior ? prior.offers.filter(key => !current.offerKeys.includes(key)).length : 0;
+          previous[name] = { requests: current.requestKeys, offers: current.offerKeys };
+          if (!current.prefixPreserved || current.lostOffers) throw new Error(`${name} lost prior work in ${row.name} at ${cap}`);
+        }
         for (const name of Object.keys(policies)) delete row[name].requestKeys;
-        if (!row.progressive.prefixPreserved || row.progressive.lostOffers) throw new Error(`Progressive search lost prior work in ${row.name} at ${cap}`);
       }
       rows.push(row);
     }
@@ -123,14 +153,26 @@ function comparison(rows,baseline,candidate='hybrid'){
 function summarize(rows){
   return Object.fromEntries([9,12,16].map(cap=>{const subset=rows.filter(row=>row.cap===cap);
     return [cap,{...Object.fromEntries(Object.keys(policies).map(name=>[name,aggregate(subset,name)])),
-      ...(progressiveOnly ? { progressiveVsHybrid:comparison(subset,'hybrid','progressive') } : { hybridVsOriginal:comparison(subset,'original'),hybridVsAdaptive:comparison(subset,'adaptive') })}];}));
+      ...(holdout ? { affordableVsAnchor: comparison(subset, 'anchor', 'affordable'),
+        routed: aggregate(subset, 'routed'), routedVsAnchor: comparison(subset, 'anchor', 'routed') } :
+        compareAffordability ? { affordableVsAnchor: comparison(subset, 'anchor', 'affordable'),
+        affordableVsPriceOnly: comparison(subset, 'priceOnly', 'affordable') } :
+        anchorOnly ? {} : progressiveOnly ? { progressiveVsHybrid:comparison(subset,'hybrid','progressive') } : { hybridVsOriginal:comparison(subset,'original'),hybridVsAdaptive:comparison(subset,'adaptive') })}];}));
 }
-const targeted=await evaluate(cases);
-const development=await evaluate(developmentSeeds.map(generatedMarket));
-const heldOut=developmentOnly?[]:await evaluate(evaluationSeeds.map(generatedMarket));
+const fixtures = scenarios => anchorOnly ? scenarios.map(anchorMarket) : scenarios;
+const fresh = holdout ? holdoutMarkets() : null;
+const targeted = holdout ? [] : await evaluate(fixtures(cases));
+const development = holdout ? [] : await evaluate(fixtures(developmentSeeds.map(generatedMarket)));
+const regressionMarkets = holdout || developmentOnly ? [] : fixtures(evaluationSeeds.map(generatedMarket));
+const heldOut = await evaluate(fresh?.primary ?? regressionMarkets);
+// The regression cohort has no exact four-country requests. Change only the
+// requested count on the existing five-country markets, outside the main totals.
+const fourCountry = holdout ? await evaluate(fresh.fourCountry) : compareAffordability ? await evaluate(regressionMarkets
+  .filter(scenario => scenario.details.countries === 5)
+  .map(scenario => ({ ...scenario, details: { ...scenario.details, countries: 4 } })), [16]) : [];
 let archive=null;
 let reuse=null;
-if(!developmentOnly && !check){
+if(!developmentOnly && !check && !anchorOnly){
   try{
     const saved=await archivedReplay('.fare-usage/discovery/experiments');
     const output={};
@@ -142,8 +184,8 @@ if(!developmentOnly && !check){
     archive={...output,observedOutcome:saved.observedOutcome,limitations:saved.limitations};
   }catch(error){archive={unavailable:error.message};}
 }
-if(!developmentOnly){
-  const selected=cases.find(s=>s.name.includes('broadly discounted'));
+if(!developmentOnly && !holdout){
+  const selected=fixtures(cases).find(s=>s.name.includes('broadly discounted'));
   const wider={...selected,details:{...selected.details,duration:16}};
   const narrower={...selected,details:{...selected.details,duration:14}};
   reuse={};
@@ -155,7 +197,32 @@ if(!developmentOnly){
 }
 const summary={targeted:summarize(targeted),development:summarize(development),heldOut:summarize(heldOut)};
 const results={offline:true,progressive:progressiveOnly,seeds:{development:developmentSeeds,heldOut:evaluationSeeds},summary,targeted,development,heldOut,archive,reuse};
-const filename = progressiveOnly ? 'results-progressive.json' : developmentOnly ? 'development-results.json' : 'results.json';
+if (holdout) {
+  results.seeds = { heldOut: fresh.primary.map(market => market.seed), fourCountry: fresh.fourCountry.map(market => market.seed) };
+  results.fourCountry = fourCountry;
+  summary.fourCountry = summarize(fourCountry);
+  results.decision = decide(summary.heldOut, summary.fourCountry);
+  delete summary.targeted;
+  delete summary.development;
+}
+if (compareAffordability) {
+  // Preserve the historical output schema for the frozen reports only.
+  results.seeds.regression = results.seeds.heldOut;
+  delete results.seeds.heldOut;
+  results.regression = results.heldOut;
+  delete results.heldOut;
+  summary.regression = summary.heldOut;
+  delete summary.heldOut;
+  results.fourCountry = fourCountry;
+  results.byCountryCount = Object.fromEntries([2, '2,3', 3, 4, 5].map(count => {
+    const rows = [...heldOut, ...fourCountry].filter(row => row.cap === 16 && String(row.countries) === String(count));
+    return [count, Object.fromEntries(Object.keys(policies).map(name => [name, aggregate(rows, name)]))];
+  }));
+}
+const filename = holdout ? 'results-holdout.json'
+  : compareAffordability ? (developmentOnly ? 'development-affordability.json' : 'results-affordability.json')
+  : anchorOnly ? (developmentOnly ? 'development-anchor.json' : 'results-anchor.json')
+  : progressiveOnly ? 'results-progressive.json' : developmentOnly ? 'development-results.json' : 'results.json';
 if (check) {
   // Compare recorded metrics, allowing additional audit fields in newer checkpoint traces.
   const baseline = JSON.parse(await readFile(new URL(filename, import.meta.url), 'utf8'));
@@ -179,24 +246,44 @@ if (check) {
       assert.equal(actual, expected, `${path}: expected ${expected}, got ${actual}`);
     }
   }
-  for (const cohort of ['targeted', 'development', 'heldOut']) {
+  for (const cohort of ['targeted', 'development', compareAffordability ? 'regression' : 'heldOut']) {
     compareRecorded(results[cohort], baseline[cohort], cohort);
   }
   compareRecorded(reuse, baseline.reuse, 'reuse');
   compareRecorded(summary, baseline.summary, 'summary');
-  console.log(`Matched ${filename}: ${targeted.length + development.length + heldOut.length} market/budget pairs and cache reuse. No archive read.`);
+  if (holdout) {
+    compareRecorded(results.seeds, baseline.seeds, 'seeds');
+    compareRecorded(fourCountry, baseline.fourCountry, 'fourCountry');
+    compareRecorded(results.decision, baseline.decision, 'decision');
+  }
+  if (compareAffordability) {
+    compareRecorded(fourCountry, baseline.fourCountry, 'fourCountry');
+    compareRecorded(results.byCountryCount, baseline.byCountryCount, 'byCountryCount');
+  }
+  const count = targeted.length + development.length + heldOut.length + (holdout ? fourCountry.length : 0);
+  console.log(`Matched ${filename}: ${count} market/budget pairs${holdout ? ' and live routing' : ' and cache reuse'}. No archive read.`);
+  if (holdout) console.log(JSON.stringify({ routed: summary.heldOut[16].routed, paired: summary.heldOut[16].routedVsAnchor,
+    fourCountry: summary.fourCountry[16].routed.discovered }));
 } else {
   await writeFile(join(outputDirectory, filename),JSON.stringify(results,null,2)+'\n');
 }
 if(!check && !developmentOnly){
   const headers=['cohort','name','seed','kind','cap','oracle_best','oracle_qualifying_routes'];
   for(const name of Object.keys(policies))headers.push(...['best_price','gap_percent','qualifying_routes','missed_deals','requests','areas','countries','discovered_areas','invalid'].map(field=>name+'_'+field));
-  headers.push(...(progressiveOnly ? ['progressive_minus_hybrid','progressive_lost_hybrid_deal','prefix_preserved','lost_prior_offers'] : ['hybrid_minus_original','hybrid_minus_adaptive','hybrid_lost_original_deal','hybrid_lost_adaptive_deal']));
+  if (holdout) headers.push('countries_requested', 'affordable_minus_anchor');
+  else if (compareAffordability) headers.push('countries_requested', 'affordable_minus_anchor', 'affordable_minus_price_only');
+  else if (anchorOnly) headers.push('prefix_preserved', 'lost_prior_offers');
+  else headers.push(...(progressiveOnly ? ['progressive_minus_hybrid','progressive_lost_hybrid_deal','prefix_preserved','lost_prior_offers'] : ['hybrid_minus_original','hybrid_minus_adaptive','hybrid_lost_original_deal','hybrid_lost_adaptive_deal']));
   const csv=[headers];
-  for(const [cohort,rows] of Object.entries({targeted,development,heldOut}))for(const row of rows){
-    const values=[cohort,row.name,row.seed,row.kind,row.cap,row.reference.bestPrice,row.reference.qualifyingRoutes];
+  for(const [cohort,rows] of Object.entries({targeted,development,heldOut,fourCountry}))for(const row of rows){
+    const values=[compareAffordability && cohort === 'heldOut' ? 'regression' : cohort,row.name,row.seed,row.kind,row.cap,row.reference.bestPrice,row.reference.qualifyingRoutes];
     for(const name of Object.keys(policies)){const m=row[name];values.push(m.bestPrice,m.optimalityGap===null?null:m.optimalityGap*100,m.qualifyingRoutes,m.missedDeals,m.requests,m.investigatedAreas,m.investigatedCountries,m.discoveredAreas,m.invalidResults);}
-    if (progressiveOnly) values.push(row.progressive.bestPrice!==null&&row.hybrid.bestPrice!==null?row.progressive.bestPrice-row.hybrid.bestPrice:null,
+    if (compareAffordability || holdout) {
+      const baselines = holdout ? ['anchor'] : ['anchor', 'priceOnly'];
+      values.push(String(row.countries), ...baselines.map(name =>
+        row.affordable.bestPrice === null || row[name].bestPrice === null ? null : row.affordable.bestPrice - row[name].bestPrice));
+    } else if (anchorOnly) values.push(row.anchor.prefixPreserved, row.anchor.lostOffers);
+    else if (progressiveOnly) values.push(row.progressive.bestPrice!==null&&row.hybrid.bestPrice!==null?row.progressive.bestPrice-row.hybrid.bestPrice:null,
       row.progressive.bestPrice===null&&row.hybrid.bestPrice!==null,row.progressive.prefixPreserved,row.progressive.lostOffers);
     else {
       for(const name of ['original','adaptive'])values.push(row.hybrid.bestPrice!==null&&row[name].bestPrice!==null?row.hybrid.bestPrice-row[name].bestPrice:null);
@@ -205,10 +292,14 @@ if(!check && !developmentOnly){
     csv.push(values);
   }
   const escape=value=>value===null||value===undefined?'':('"'+String(value).replaceAll('"','""')+'"');
-  await writeFile(join(outputDirectory, progressiveOnly ? 'paired-markets-progressive.csv' : 'paired-markets.csv'),csv.map(row=>row.map(escape).join(',')).join('\n')+'\n');
+  const csvName = holdout ? 'paired-markets-holdout.csv' : compareAffordability ? 'paired-markets-affordability.csv' : anchorOnly ? 'paired-markets-anchor.csv'
+    : progressiveOnly ? 'paired-markets-progressive.csv' : 'paired-markets.csv';
+  await writeFile(join(outputDirectory, csvName),csv.map(row=>row.map(escape).join(',')).join('\n')+'\n');
 }
 function compact(cohort){
   return Object.fromEntries(Object.entries(cohort).map(([cap,group])=>[cap,Object.fromEntries(Object.entries(group).map(([name,value])=>[name,name.includes('Vs')?{paired:value.paired,moreExpensive:value.moreExpensive,cheaper:value.cheaper,lost:value.lostDeal,gained:value.gainedDeal,worst:value.worstRegression}:value]))]));
 }
-if (!check) console.log(JSON.stringify({development:compact(summary.development),heldOut:developmentOnly?undefined:compact(summary.heldOut),
-  named:targeted.filter(row=>(row.name==='missing return calendar'&&row.cap===12)||(row.name.includes('five countries')&&row.cap===16)).map(row=>({name:row.name,cap:row.cap,reference:row.reference.bestPrice,original:row.original?.bestPrice,adaptive:row.adaptive?.bestPrice,hybrid:row.hybrid.bestPrice,progressive:row.progressive?.bestPrice}))},null,2));
+if (!check && holdout) console.log(JSON.stringify({ decision: results.decision, heldOut: compact(summary.heldOut), fourCountry: compact(summary.fourCountry) }, null, 2));
+if (!check && !holdout) console.log(JSON.stringify({development:compact(summary.development),
+  ...(compareAffordability ? { regression: compact(summary.regression) } : { heldOut: developmentOnly ? undefined : compact(summary.heldOut) }),
+  named:targeted.filter(row=>(row.name==='missing return calendar'&&row.cap===12)||(row.name.includes('five countries')&&row.cap===16)).map(row=>({name:row.name,cap:row.cap,reference:row.reference.bestPrice,original:row.original?.bestPrice,adaptive:row.adaptive?.bestPrice,hybrid:row.hybrid?.bestPrice,progressive:row.progressive?.bestPrice,anchor:row.anchor?.bestPrice}))},null,2));

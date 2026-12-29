@@ -104,7 +104,7 @@ test('worldwide search prioritizes uncovered continental Deals, targets Explore 
   let previous = [], deals = [];
   for (const cap of [9, 12, 16]) {
     const calls = [], audit = {};
-    const result = await discoverAnchorTrips({ ...details, region: 'Anywhere' }, market(calls), now, cap, { audit });
+    const result = await discoverAnchorTrips({ ...details, region: 'Anywhere' }, market(calls), now, cap, { audit, planningLimit: 16 });
     const requests = calls.map(value => fareKey(value));
     assert.deepEqual(requests.slice(0, previous.length), previous);
     assert.ok(deals.every(price => result.trips.some(trip => trip.total === price)));
@@ -171,7 +171,7 @@ test('a regional Deals lead can complete a trip when the global Deals response h
 
 test('a cold three-country search reserves capacity for a complete verified circuit', async () => {
   const calls = [];
-  const result = await discoverAnchorTrips({ ...details, region: 'Anywhere', countries: 3, included: ['BCN', 'CDG'] }, market(calls), now, 16);
+  const result = await discoverAnchorTrips({ ...details, region: 'Anywhere', countries: 3, included: ['BCN', 'CDG'] }, market(calls), now, 16, { planningLimit: 16 });
   assert.ok(result.trips.length);
   assert.ok(result.trips.every(trip => trip.legBookings.length === 4 && trip.anchorDeal.discount >= 35));
   assert.ok(calls.length <= 16);

@@ -1,5 +1,5 @@
 import { airport } from '../discovery.mjs';
-import { localTime, places, shift, utcTime } from '../planner.mjs';
+import { localTime, places, regionGroups, shift, utcTime } from '../planner.mjs';
 
 export const referenceDate = '2026-12-19';
 const date = '2027-01-07';
@@ -134,10 +134,39 @@ export function fixtureMarket(scenario) {
   return { universe, rate, flightData, quote, constant:!scenario.variable };
 }
 
+// Give the anchor benchmark explicit comparison prices and regional visibility.
+// The historical fixtures retain their original percentage-only Deals responses.
+export function anchorMarket(scenario) {
+  const market = fixtureMarket(scenario);
+  const anchorDeals = scenario.leads.filter(lead => lead.discount !== null).map(lead => {
+    const outbound = lead.date ?? date;
+    const rate = market.rate('BOS', lead.code, outbound);
+    return {
+      departure_airport_code: 'BOS', arrival_airport_code: lead.code, outbound_date: outbound,
+      price: lead.price, average_price: rate.typical, discount_percentage: lead.discount,
+      flight_duration: Math.round((rate.duration ?? hours('BOS', lead.code)) * 60),
+    };
+  });
+  return { ...scenario, anchorDeals };
+}
+
 export function fixtureProvider(scenario, calls) {
   const market = fixtureMarket(scenario);
   return async parameters => {
     calls.push(parameters);
+    if (scenario.anchorDeals && parameters.engine === 'google_flights_deals') {
+      const region = parameters.query?.replace('One-way flights to ', '');
+      const [start, end = start] = parameters.outbound_date.split(',');
+      const deals = scenario.anchorDeals.filter(row => {
+        const code = row.arrival_airport_code;
+        if (row.outbound_date < start || row.outbound_date > end) return false;
+        if (!region) return scenario.leads.find(lead => lead.code === code).worldwide !== false;
+        const subregion = area(code);
+        if (region === 'North America') return ['North America', 'Central America', 'Caribbean'].includes(subregion);
+        return subregion === region || regionGroups[region]?.includes(subregion);
+      });
+      return { search_parameters: parameters, deals };
+    }
     if (parameters.engine === 'google_flights_deals') return { deals: scenario.leads.filter(lead => lead.discount !== null && lead.worldwide !== false).map(lead => ({
       arrival_airport_code: lead.code, outbound_date: lead.date ?? date, price: lead.price, discount_percentage: lead.discount,
       flight_duration: Math.round((market.rate('BOS',lead.code,lead.date??date)?.duration ?? hours('BOS', lead.code))*60),

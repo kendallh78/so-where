@@ -191,7 +191,8 @@ export function createFareCache({ ttl = 10 * 60_000, discoveryTtl = ttl, clock =
       .sort((a,b) => a.total - b.total);
   }
   sync();
-  return { get, remember, sync, isFresh, regionalDeals, recentRegions, markRegion, rememberTrip, priorTrips };
+  const hasCalendars = () => [...entries.values()].some(entry => entry.parameters.engine === 'google_flights_calendar' && fresh(entry));
+  return { get, remember, sync, isFresh, regionalDeals, recentRegions, markRegion, rememberTrip, priorTrips, hasCalendars };
 }
 
 export function createDiscoveryFareCache(directory) {
